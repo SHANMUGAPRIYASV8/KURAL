@@ -20,6 +20,9 @@
 | ai4bharat IndicTrans2 distilled 200M | Translate-first ablation | MIT, TODO(verify) |
 | mlx-community/gemma-3-4b-it-4bit (Google Gemma 3 4B, 4-bit MLX conversion) via `mlx-lm` (D21) | One-line English summaries | ASSUMPTION: Gemma Terms of Use; TODO(verify) on the model card |
 | mlx-lm, mlx | Running the summary model on Apple Silicon | TODO(verify) |
+| EasyOCR 1.7.2 (`easyocr`, D19) and its Tamil model `tamil.pth` + CRAFT detector `craft_mlt_25k.pth` (downloaded by `scripts/prefetch_models.py` into `.cache/easyocr`) | Offline OCR of PRINTED Tamil + English petitions | Library: Apache-2.0, read from the installed package's METADATA. Model files: TODO(verify) (the EasyOCR repo is Apache-2.0; the model files' own terms were not checked) |
+| Pillow (renders test images), opencv-python-headless, scikit-image and other EasyOCR dependencies | OCR support | TODO(verify) |
+| macOS system fonts Arial and Tamil Sangam MN (used only to render OCR test images; fonts are not shipped in the repo) | `scripts/render_petitions.py` | Apple system fonts; the rendered PNGs are generated test images, not distributed fonts |
 | scikit-learn, FAISS, FastAPI, Streamlit | Core libraries | BSD-3, MIT, MIT, Apache-2.0, TODO(verify) |
 
 ## Datasets

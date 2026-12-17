@@ -10,6 +10,14 @@
 
 **If you do use AI:** use ChatGPT or Gemini (not Claude, which wrote our training data), a new chat per prompt, paste the whole prompt, then read and fix every row. Write at least 5 of the 20 yourself anyway.
 
+**Can't type Tamil? Type the sounds in English letters and let the keyboard convert them** (`thanni varala` → `தண்ணி வரல`), or speak Tamil into the phone's voice typing. Both count as `human`: you are still the writer. Setup (menu names vary slightly):
+- Android, Gboard: Settings → System → Languages & input → On-screen keyboard → Gboard → Languages → Add keyboard → Tamil → the layout that converts English letters to Tamil ("abc → தமிழ்"). Switch with 🌐; voice typing with 🎤.
+- iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard → Tamil → Anjal (phonetic). Switch with 🌐; dictation with 🎤.
+- Mac: System Settings → Keyboard → Text Input → Edit → + → Tamil → Anjal. Switch with 🌐 or Control-Space.
+Write straight into the Google Sheets app or the sheet in a browser.
+
+**Hindi rows (HI) if nobody on the team speaks Hindi:** write the petition in English for that row's department and twist, translate it with Google Translate, paste the Hindi into `text`, set `how_written` = `ai` and `notes` = "machine-translated from English". We then report Hindi as machine-translated, never as human-written (D26). If a Hindi speaker writes them instead (Gboard has a Hindi keyboard that works the same way), they count as `human`.
+
 **Rules either way:**
 1. Read every row like a clerk would. If it doesn't sound like a real person, rewrite it. Tamil and Tamil-mixed rows are checked by a Tamil speaker, Hindi rows by someone who reads Hindi.
 2. Check the labels with the definitions in the prompt. Your label wins over the AI's.
