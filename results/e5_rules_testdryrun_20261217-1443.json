@@ -1,0 +1,219 @@
+{
+  "setup": "e5_rules",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T14:43:55",
+  "git_commit": "8e51f0c",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "tests/fixtures/fake_test.jsonl",
+  "test_file_sha256": "7550ad8488dde724d786d6f7eabcf3dc60068b8eb097ca18b7e9d283393eae65",
+  "n_train": 400,
+  "n_eval": 16,
+  "dept_macro_f1": 0.8412698412698413,
+  "urgency_macro_f1": 0.6031746031746031,
+  "critical_recall": 0.75,
+  "per_style": {
+    "en": {
+      "n": 4,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.5,
+      "critical_recall": 1.0,
+      "n_critical": 1
+    },
+    "ta": {
+      "n": 4,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.5,
+      "critical_recall": 1.0,
+      "n_critical": 1
+    },
+    "hi": {
+      "n": 4,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.2222222222222222,
+      "critical_recall": 0.0,
+      "n_critical": 1
+    },
+    "ta_mixed": {
+      "n": 4,
+      "dept_macro_f1": 0.6666666666666666,
+      "urgency_macro_f1": 1.0,
+      "critical_recall": 1.0,
+      "n_critical": 1
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "FAKE-TM-02",
+      "style": "ta_mixed",
+      "true": "revenue",
+      "predicted": "water_supply",
+      "confidence": 0.7943564434394612,
+      "text": "Ration shop-ல் அரிசி stock இல்லை என்று சொல்கிறார்கள், revenue office பார்க்கவும்"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 3.419924498302862,
+  "predict_ms_single_median": 9.438187582418323,
+  "predict_ms_single_p95": 11.217905732337385,
+  "predict_ms_single_n": 16,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 12,
+    "dept_macro_f1": 0.8412698412698413,
+    "urgency_macro_f1": 0.7333333333333334,
+    "critical_recall": 1.0,
+    "per_style": {
+      "en": {
+        "n": 3,
+        "dept_macro_f1": 1.0,
+        "urgency_macro_f1": 0.5555555555555555,
+        "critical_recall": 1.0,
+        "n_critical": 1
+      },
+      "ta": {
+        "n": 3,
+        "dept_macro_f1": 1.0,
+        "urgency_macro_f1": 0.5555555555555555,
+        "critical_recall": 1.0,
+        "n_critical": 1
+      },
+      "hi": {
+        "n": 3,
+        "dept_macro_f1": 1.0,
+        "urgency_macro_f1": 0.4,
+        "critical_recall": null,
+        "n_critical": 0
+      },
+      "ta_mixed": {
+        "n": 3,
+        "dept_macro_f1": 0.5555555555555555,
+        "urgency_macro_f1": 1.0,
+        "critical_recall": null,
+        "n_critical": 0
+      }
+    }
+  },
+  "by_source": {
+    "handwritten": {
+      "n": 12,
+      "dept_macro_f1": 0.8412698412698413
+    },
+    "ai_edited": {
+      "n": 3,
+      "dept_macro_f1": 1.0
+    },
+    "ai_drafted": {
+      "n": 1,
+      "dept_macro_f1": 1.0
+    }
+  },
+  "dup_test_pool": "16 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.41,
+  "dup_test_config_file": "e5_val_20261217-1427.json",
+  "dup_test_n_groups": 2,
+  "dup_test_all": {
+    "tp": 7,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.9333333333333333,
+    "n_true_pairs": 7,
+    "n_returned": 8,
+    "n_cross": 6,
+    "n_same": 1,
+    "recall_cross": 1.0,
+    "recall_same": 1.0
+  },
+  "dup_test_handwritten": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "n_true_pairs": 6,
+    "n_returned": 6,
+    "n_cross": 6,
+    "n_same": 0,
+    "recall_cross": 1.0,
+    "recall_same": null
+  }
+}

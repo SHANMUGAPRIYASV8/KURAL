@@ -98,3 +98,71 @@ def test_cli_writes_results_with_provenance(tmp_path):
 
 def test_missing_files_exit_2(tmp_path):
     assert main(["--setup", "tfidf", "--split", "val", "--train", str(tmp_path / "nope.jsonl")]) == 2
+
+
+# ---------------------------------------------------------------- test split (fake file, dev only)
+
+from kural.eval import (by_source_block, check_test_set, classification_block, duplicate_groups,
+                        evaluate_test_duplicates, score_pairs, true_duplicate_pairs)
+
+FAKE = Path(__file__).parent / "fixtures" / "fake_test.jsonl"
+
+
+def test_transitive_groups_count_six_pairs_for_four_way_group():
+    fake = load_jsonl(FAKE)
+    groups = duplicate_groups(fake)
+    sizes = sorted(len(g) for g in groups.values())
+    assert sizes == [2, 4]  # the shared incident and the same-language pair
+    # Direct dup_of pairs would give only 3 + 1 = 4; transitive truth gives 6 + 1 = 7.
+    assert len(true_duplicate_pairs(fake)) == 7
+    assert frozenset(("FAKE-TA-01", "FAKE-HI-01")) in true_duplicate_pairs(fake)
+
+
+def test_missing_partner_row_is_ignored_in_groups():
+    fake = [r for r in load_jsonl(FAKE) if r.id != "FAKE-EN-01"]
+    # the 3 other members still form a group of 3 -> 3 pairs (through the missing root's id they stay unlinked)
+    assert all(len(g) >= 2 for g in duplicate_groups(fake).values())
+
+
+def test_score_pairs_cross_and_same_recall():
+    lang = {"a": "en", "b": "ta", "c": "en", "d": "en"}
+    truth = {frozenset(("a", "b")), frozenset(("c", "d"))}
+    s = score_pairs({frozenset(("a", "b")), frozenset(("a", "c"))}, truth, lang)
+    assert (s["tp"], s["fp"], s["fn"]) == (1, 1, 1)
+    assert s["recall_cross"] == 1.0 and s["recall_same"] == 0.0 and s["n_true_pairs"] == 2
+
+
+def test_human_only_slice_and_by_source():
+    fake = load_jsonl(FAKE)
+    preds = [{"department": r.department, "urgency": r.urgency} for r in fake]  # a perfect classifier
+    human = [i for i, r in enumerate(fake) if r.source == "handwritten"]
+    block = classification_block([fake[i] for i in human], [preds[i] for i in human])
+    assert block["n"] == len(human) < len(fake) and block["dept_macro_f1"] == 1.0
+    src = by_source_block(fake, preds)
+    assert sum(s["n"] for s in src.values()) == len(fake) and set(src) == {"handwritten", "ai_edited", "ai_drafted"}
+
+
+def test_guard_flags_small_or_missing_style_and_cli_exits_2(tmp_path):
+    fake = load_jsonl(FAKE)
+    problems = check_test_set(fake)
+    assert any("only 16" in p for p in problems)
+    no_hi = [r for r in fake if r.language != "hi"]
+    assert any("style hi has 0 rows" in p for p in check_test_set(no_hi))
+    code = main(["--setup", "tfidf", "--split", "test", "--train", str(MINI),
+                 "--test-file", str(FAKE), "--out-dir", str(tmp_path)])
+    assert code == 2 and not list(tmp_path.glob("*.json"))  # nothing written when the guard fires
+
+
+def test_dup_threshold_is_read_not_tuned_on_test():
+    fake = load_jsonl(FAKE)
+    train = load_jsonl(MINI)
+    setup = TfidfLR()
+    setup.fit([r.text for r in train], [r.department for r in train], [r.urgency for r in train])
+    preds = setup.predict([r.text for r in fake])
+    cfg = {"file": "fixed.json", "dup_mode": "same_ward_only", "dup_threshold": 0.99}
+    hi = evaluate_test_duplicates(setup, train, fake, preds, cfg)
+    cfg_lo = {**cfg, "dup_threshold": 0.05}
+    lo = evaluate_test_duplicates(setup, train, fake, preds, cfg_lo)
+    assert hi["dup_test_threshold"] == 0.99 and lo["dup_test_threshold"] == 0.05  # used as given
+    assert hi["dup_test_all"]["n_returned"] <= lo["dup_test_all"]["n_returned"]
+    assert hi["dup_test_all"]["n_true_pairs"] == 7
