@@ -18,7 +18,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Local summary model (D13). mlx-lm runs on Apple Silicon only, so it is not required.
-summary = ["mlx-lm"]
+summary = [
+    "mlx-lm",
+    "mlx-vlm>=0.8.5",
+]
 
 [dependency-groups]
 dev = [

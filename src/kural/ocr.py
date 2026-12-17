@@ -1,7 +1,13 @@
-"""Offline OCR for photos / scans of PRINTED petitions (D19).
+"""Offline OCR for photos / scans of petitions (D19, D29).
+
+Two readers:
+- image_to_text: EasyOCR, PRINTED Tamil + English.
+- handwriting_to_text: the vision part of our local Gemma 3 4B (same downloaded weights as the
+  summaries, D21; run with mlx-vlm on Apple Silicon), for HANDWRITTEN ENGLISH (D29). Tamil
+  handwriting is not reliable with either reader and must not be claimed.
 
 Limits, stated honestly:
-- PRINTED text only. Handwriting is not supported and must not be claimed.
+- Printed reader: no handwriting.
 - Tamil + English only: EasyOCR cannot put Tamil and Hindi in one reader, so Hindi images are not supported.
 - Tanglish (Tamil typed in English letters) is just Latin letters, so the English reader handles it.
 - OCR makes mistakes; the dashboard shows the text in an editable box so the clerk fixes it before triage.
@@ -75,3 +81,44 @@ def image_to_text(image_bytes: bytes) -> tuple[str, float, float]:
     text = " ".join(b[1].strip() for b in boxes if b[1].strip())
     confidence = sum(b[2] for b in boxes) / len(boxes) if boxes else 0.0
     return text, float(confidence), time.perf_counter() - start
+
+
+# ---------------------------------------------------------------------------------------
+# Handwritten English: Gemma 3 4B vision (D29)
+# ---------------------------------------------------------------------------------------
+HANDWRITING_MODEL = "mlx-community/gemma-3-4b-it-4bit"  # same files as the summary model (D21)
+HANDWRITING_PROMPT = ("Transcribe all the text in this image exactly as written, in its original "
+                      "language and script. Keep the line breaks. Output only the text, no comments.")
+_vlm = None  # (model, processor), loaded on first use: a few seconds from the repo cache
+
+
+def get_handwriting_reader():
+    """Load Gemma with its vision part via mlx-vlm, from KURAL/.cache only (offline, D7, D24)."""
+    global _vlm
+    if _vlm is None:
+        from mlx_vlm import load  # Apple Silicon only; in the "summary" extra
+        _vlm = load(HANDWRITING_MODEL)
+    return _vlm
+
+
+def handwriting_to_text(image_bytes: bytes, max_tokens: int = 400) -> tuple[str, float]:
+    """Read a photo of a handwritten (English) petition. Returns (text, seconds).
+    The image is passed to the model as a temporary file and deleted right after."""
+    import os
+    import tempfile
+    from mlx_vlm import generate
+    from mlx_vlm.prompt_utils import apply_chat_template
+
+    model, processor = get_handwriting_reader()
+    start = time.perf_counter()
+    fd, path = tempfile.mkstemp(suffix=".png")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(image_bytes)
+        prompt = apply_chat_template(processor, model.config, HANDWRITING_PROMPT, num_images=1)
+        result = generate(model, processor, prompt, image=[path], max_tokens=max_tokens,
+                          temperature=0.0)
+    finally:
+        os.remove(path)
+    text = getattr(result, "text", result)
+    return str(text).strip(), time.perf_counter() - start

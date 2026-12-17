@@ -44,8 +44,12 @@ uv run streamlit run src/kural/dashboard.py                                     
 uv run uvicorn kural.api:app --host 127.0.0.1 --port 8765                                  # local API: POST /triage, GET /queue, POST /override
 ```
 
-### Photo or scan input (offline OCR, D19)
-The dashboard has a "Photo or scan of a printed petition" uploader. It reads the image with EasyOCR and puts the text in the petition box, so the clerk can fix OCR mistakes before pressing Triage. **Printed Tamil and English only. No handwriting. No Hindi** (EasyOCR cannot combine Tamil and Hindi in one reader). Measured numbers are in `results/ocr_bench_*.json` (rendered images are an easy best case; Tamil is much weaker than English).
+### Photo or scan input (offline, D19, D29)
+The dashboard has a photo uploader with two readers. Pick what is in the photo:
+- **Printed (Tamil or English):** EasyOCR. **Printed only. No Hindi** (EasyOCR cannot combine Tamil and Hindi in one reader). Tamil is much weaker than English (`results/ocr_bench_*.json`).
+- **Handwritten English:** the vision part of the same local Gemma 3 4B used for summaries (`mlx-vlm`, Apple Silicon). About 3–6 s per photo. **Tamil handwriting is not supported.**
+
+The text goes into the editable petition box, so the clerk fixes mistakes before pressing Triage.
 ```
 uv run python scripts/render_petitions.py      # makes data/ocr_samples/rendered/<id>.png from generated petitions
 uv run python scripts/ocr_bench.py             # OCR + triage agreement on those images, per style

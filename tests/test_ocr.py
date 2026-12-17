@@ -53,3 +53,18 @@ def test_ocr_reads_rendered_image(language, max_cer):
     assert 0.0 <= out["confidence"] <= 1.0 and out["seconds"] > 0
     # Thresholds are loose on purpose: Tamil OCR is weak (median CER 0.30 on rendered images).
     assert cer(original, out["text"]) <= max_cer
+
+
+@pytest.mark.slow
+def test_handwriting_reader_reads_handwriting_style_english(tmp_path):
+    """D29: Gemma 3 4B vision reads a handwriting-style English image (a font, not real ink:
+    real handwriting is measured separately with scripts/ocr_bench-style photos)."""
+    from PIL import Image, ImageDraw, ImageFont
+    from kural.ocr import handwriting_to_text
+    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Bradley Hand Bold.ttf", 46)
+    im = Image.new("RGB", (1200, 200), "white")
+    ImageDraw.Draw(im).text((40, 60), "No water in our street for five days.", font=font, fill="navy")
+    path = tmp_path / "hw.png"
+    im.save(path)
+    text, secs = handwriting_to_text(path.read_bytes())
+    assert "water" in text.lower() and "five days" in text.lower()

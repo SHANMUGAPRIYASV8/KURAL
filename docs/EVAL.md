@@ -57,6 +57,8 @@ After the D27 fixes (urgency wording for U3/U6/U7/U9, duplicate threshold 0.30 c
 Hybrid (D28: e5 + rules, translate with Gemma only when e5 is unsure: top department < 0.60 or 2nd ≥ 0.45). The 0.60 line was chosen on the AI-drafted dev set (7/80 translated → F1 0.88, 27/80 → 0.94, 38/80 → 0.95), so those numbers are IN-SAMPLE: dept 0.94 (en 1.00 / ta 0.68 / hi 1.00 / ta_mixed 1.00), urgency F1 0.76, Critical recall 0.95, dup F1 0.88; median 16 ms, p95 1.9 s per petition without summary (`results/hybrid_testdryrun_20261217-2007.json`). Generated validation, which did not choose anything here: dept 0.82 (e5 + rules 0.78, translate-first 0.83), urgency 0.85, Critical recall 1.00, median 14 ms, p95 1.1 s (`results/hybrid_val_20261217-2008.json`).
 End-to-end with hybrid + summary (M3 Pro, 40 dev petitions, 17 Dec 20:12): median 1416 ms, p95 1757 ms, summary median 1350 ms (`results/latency_e2e_summary-on_20261217-201224.json`). Measured while LM Studio was running on the same Mac; the summary alone took 638 ms in the 14:43 run, so re-measure on the demo Air before quoting.
 
+Handwriting reader (D29, Gemma 3 4B vision, M3 Pro): a 5-line English petition rendered in a handwriting-style font (Bradley Hand, not real ink) came back word-perfect in 3.3–5.5 s; load from `.cache` 4.9 s. A printed Tamil image read by the same model came back with most words wrong, so Tamil stays with EasyOCR (printed only). Real handwritten photos: not measured yet.
+
 ## Results (fill only from `eval` runs; record date, commit and seed)
 ### Ablation (deck slide 8)
 | Setup | Dept F1 | Critical recall | Dup F1 | Run |

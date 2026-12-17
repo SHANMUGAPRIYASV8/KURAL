@@ -101,26 +101,52 @@ with st.sidebar:
         st.session_state.pop("last", None)
         st.rerun()
 
+@st.cache_resource(show_spinner="Loading the handwriting reader (Gemma vision, first use only)...")
+def get_handwriting_ocr():
+    """Gemma 3 4B vision for handwritten English (D29), or None if mlx-vlm or the model is missing."""
+    try:
+        from kural.ocr import get_handwriting_reader, handwriting_to_text
+        get_handwriting_reader()
+        return handwriting_to_text
+    except Exception as err:
+        print("Handwriting reader not available:", err)
+        return None
+
+
 # ---- triage one petition
 st.subheader("New petition")
 text_col, photo_col = st.columns([3, 2])
 with photo_col:
     # Photo / scan input (D19): printed Tamil or English text only. The OCR result goes into the
     # text box on the left, so the clerk can read and fix it BEFORE pressing Triage.
-    photo = st.file_uploader("Photo or scan of a printed petition (png or jpg)", type=["png", "jpg", "jpeg"],
+    kind = st.radio("What is in the photo?", ["Printed (Tamil or English)", "Handwritten English"],
+                    horizontal=True)
+    photo = st.file_uploader("Photo or scan of a petition (png or jpg)", type=["png", "jpg", "jpeg"],
                              disabled=ocr is None)
     if ocr is None:
         st.caption("OCR is not installed on this machine; type the petition instead.")
-    elif photo is not None and st.session_state.get("ocr_file") != photo.file_id:
+    elif photo is not None and st.session_state.get("ocr_file") != (photo.file_id, kind):
+        if kind == "Handwritten English":
+            reader = get_handwriting_ocr()
+            if reader is None:
+                st.warning("The handwriting reader is not available here; using the printed-text reader.")
+        else:
+            reader = None
         with st.spinner("Reading the image..."):
-            ocr_text, ocr_conf, ocr_secs = ocr(photo.getvalue())
+            if reader is not None:
+                ocr_text, ocr_secs = reader(photo.getvalue())
+                ocr_info = (None, ocr_secs, "Gemma 3 4B vision (handwritten English)")
+            else:
+                ocr_text, ocr_conf, ocr_secs = ocr(photo.getvalue())
+                ocr_info = (ocr_conf, ocr_secs, "EasyOCR (printed Tamil + English)")
         st.session_state["petition_text"] = ocr_text  # fills the text box below (before it is drawn)
-        st.session_state["ocr_file"] = photo.file_id
-        st.session_state["ocr_info"] = (ocr_conf, ocr_secs)
+        st.session_state["ocr_file"] = (photo.file_id, kind)
+        st.session_state["ocr_info"] = ocr_info
     if photo is not None and "ocr_info" in st.session_state:
-        conf, secs = st.session_state["ocr_info"]
-        st.caption(f"OCR confidence {conf:.0%}, read in {secs:.1f} s. OCR can make mistakes: check and fix the "
-                   "text on the left before pressing Triage. Printed Tamil and English only, no handwriting.")
+        conf, secs, how = st.session_state["ocr_info"]
+        conf_txt = f"confidence {conf:.0%}, " if conf is not None else ""
+        st.caption(f"Read by {how}: {conf_txt}{secs:.1f} s. Reading can make mistakes: check and fix the "
+                   "text on the left before pressing Triage. Tamil handwriting is not reliable.")
 with text_col:
     text = st.text_area("Petition text (English, Tamil, Hindi, or Tamil mixed with English)", height=160,
                         key="petition_text")

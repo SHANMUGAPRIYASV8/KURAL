@@ -18,6 +18,7 @@
 | ai4bharat IndicTrans2 distilled 200M | Planned for the translate-first ablation; NOT used: the model is gated on Hugging Face (login + terms), so Gemma 3 4B translates instead (T19) | Not downloaded, not used |
 | mlx-community/gemma-3-4b-it-4bit (Google Gemma 3 4B, 4-bit MLX conversion) via `mlx-lm` (D21) | One-line English summaries, and the translator in the translate-first ablation | Gemma Terms of Use: the cached model card says `license: gemma` |
 | mlx-lm, mlx | Running the summary model on Apple Silicon | MIT, MIT (package metadata) |
+| mlx-vlm (with its dependencies mlx-audio, sounddevice, opencv-python) | Running Gemma 3 4B's vision part to read handwritten English photos (D29) | MIT, MIT, MIT, Apache-2.0 (package metadata) |
 | mlx-community/Qwen2.5-1.5B-Instruct-4bit | Compared against Gemma for summaries (D21), not shipped in the demo | Apache-2.0 (model card) |
 | EasyOCR 1.7.2 (`easyocr`, D19) and its Tamil model `tamil.pth` + CRAFT detector `craft_mlt_25k.pth` (downloaded by `scripts/prefetch_models.py` into `.cache/easyocr`) | Offline OCR of PRINTED Tamil + English petitions | Library: Apache-2.0, read from the installed package's METADATA. Model files: TODO(verify) (the EasyOCR repo is Apache-2.0; the model files' own terms were not checked) |
 | Pillow (renders test images), opencv-python-headless, scikit-image, PyTorch (EasyOCR and sentence-transformers run on it) | OCR and embedding support | MIT-CMU, Apache-2.0, BSD, BSD-style (package metadata) |
