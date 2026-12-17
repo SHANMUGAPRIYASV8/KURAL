@@ -14,10 +14,30 @@ PHONE_RE = re.compile(
 AADHAAR_RE = re.compile(r"(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)")
 
 # Words that are common in Tamil typed in English letters.
+# Words that are common in Tamil typed in English letters. One hit is enough, because these
+# words almost never appear in English text. ASSUMPTION: list written by the planner from common
+# usage and docs/URGENCY.md; TODO(verify): a native speaker should add missing everyday words.
 TANGLISH_WORDS = {
-    "illa", "romba", "theru", "thanni", "varala", "irukku", "pannunga",
-    "vendum", "seiyunga", "enna", "naan", "ungal", "kudinga",
+    # everyday words and verb forms
+    "illa", "illai", "illama", "romba", "konjam", "theru", "theruvula", "thanni", "thanneer",
+    "varala", "varalai", "varla", "varudhu", "varuthu", "vandhu", "vanthu", "irukku", "iruku",
+    "irukkanga", "pannunga", "pannanum", "panni", "pannitanga", "vendum", "venum", "vendam",
+    "seiyunga", "seyyunga", "enna", "naan", "naanga", "nanga", "ungal", "unga", "engal", "enga",
+    "inga", "anga", "kudinga", "kodunga", "sollunga", "sollitten", "paarunga", "paathu", "edunga",
+    "aachu", "aagudhu", "aaguthu", "poyiduchu", "poguthu", "pogudhu", "kedakku", "kidakku",
+    "pakkathula", "pakkam", "veedu", "veetu", "veetla", "oru", "rendu", "moonu", "naalu",
+    "naala", "naal", "vaaram", "maasam", "seekkiram", "sikiram", "innum", "ippo", "ipo",
+    "neenga", "avanga", "ellarukkum", "niraya",
+    # Not listed on purpose: amma, appa, thatha, paati, ayya. Indian English petitions use them too
+    # ("my amma is sick"), so they would turn English petitions into Tanglish.
+    # problem words from docs/URGENCY.md (tanglish column)
+    "kambi", "arunthu", "arundhu", "karent", "kudineer", "saakkadai", "sakkadai", "kuzhi", "kuli",
+    "pallam", "naai", "kadichu", "kadichiduchu", "kaaichal", "kaichal", "marunthu", "marundhu",
+    "thiruttu", "vellam", "suvar", "maram", "kozhandhai", "kulanthai", "pasanga", "vilakku",
+    "eriyala", "iruttu", "thollai", "kalanthu", "kalandhu", "udanju", "odanju", "moodi",
 }
+# Tamil case endings typed as separate words ("road la", "school ku") are a strong Tanglish sign.
+TANGLISH_SUFFIX_WORDS = {"la", "ku", "le", "kku", "um"}
 
 
 def mask_pii(text: str) -> str:
@@ -41,7 +61,10 @@ def detect_language(text: str) -> str:
     best = max(counts, key=counts.get)
     if counts[best] > 0:
         return best  # the script with the most characters wins
-    words = set(re.findall(r"[a-z]+", text.lower()))
-    if words & TANGLISH_WORDS:
+    words = re.findall(r"[a-z]+", text.lower())
+    if set(words) & TANGLISH_WORDS:
+        return "tanglish"
+    # Two or more separate case-ending words ("road la ... school ku") also means Tanglish.
+    if sum(1 for w in words if w in TANGLISH_SUFFIX_WORDS) >= 2:
         return "tanglish"
     return "en"

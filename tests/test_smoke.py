@@ -75,3 +75,12 @@ def test_e5_cross_language_similarity():
     diff = float(e[0] @ e[2])
     print(f"e5 similarity: en-ta water={same:.3f}, en water vs pothole={diff:.3f}")
     assert same > diff
+
+
+def test_tanglish_detected_beyond_tiny_list():
+    # Regression: this sentence was detected as "en" with the first 13-word list.
+    assert detect_language("Respected sir, current kambi arunthu road la kedakku near the school") == "tanglish"
+
+
+def test_english_with_kinship_word_stays_english():
+    assert detect_language("My amma is sick and the water is not coming for 3 days") == "en"
