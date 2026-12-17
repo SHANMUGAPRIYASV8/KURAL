@@ -1,0 +1,254 @@
+{
+  "setup": "hybrid",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T20:05:59",
+  "git_commit": "dd05133",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.8773242630385488,
+  "urgency_macro_f1": 0.7587761674718196,
+  "critical_recall": 0.9473684210526315,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.9238095238095239,
+      "urgency_macro_f1": 0.8880844645550529,
+      "critical_recall": 1.0,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.6741496598639455,
+      "urgency_macro_f1": 0.7583710407239819,
+      "critical_recall": 1.0,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.893877551020408,
+      "urgency_macro_f1": 0.4873737373737373,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.8492063492063492,
+      "critical_recall": 1.0,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      11,
+      0,
+      0,
+      2,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      8,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      14,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      13,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      8,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "electricity",
+      "confidence": 0.37673377871246716,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TA-02",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "sanitation",
+      "confidence": 0.4399557311847637,
+      "text": "மார்க்கெட் பக்கத்துல நடைபாதை மேல கரண்ட் கம்பி தலை இடிக்கிற உயரத்துக்குத் தொங்குத"
+    },
+    {
+      "id": "HI-07",
+      "style": "hi",
+      "true": "health",
+      "predicted": "water_supply",
+      "confidence": 0.4889797837812922,
+      "text": "हमारी लेबर कॉलोनी में कल रात टंकी का पानी पीने के बाद से उन्नीस लोग उल्टी कर रहे"
+    },
+    {
+      "id": "HI-12",
+      "style": "hi",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.4967385907559553,
+      "text": "आदरणीय अधिकारी जी, जब मैं बीस बरस पहले इस शहर में आया था तो हमारी गली में गिनती "
+    },
+    {
+      "id": "EN-05",
+      "style": "en",
+      "true": "health",
+      "predicted": "revenue",
+      "confidence": 0.5164209903543019,
+      "text": "Respected Madam, / I am a retired postmaster and I have been staying in this are"
+    },
+    {
+      "id": "TA-01",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.5167071949388671,
+      "text": "கவர்மெண்ட் ஸ்கூலுக்குப் பின்னாடி இருக்கிற எங்க தெருவுல அஞ்சு நாளா குழாய்ல காத்து"
+    },
+    {
+      "id": "TA-07",
+      "style": "ta",
+      "true": "sanitation",
+      "predicted": "water_supply",
+      "confidence": 0.5535277440602082,
+      "text": "என்னங்க இது, பிள்ளையார் கோவில் தெருவுல சாக்கடைத் தண்ணி பொங்கி வீட்டு வாசப்படி வர"
+    },
+    {
+      "id": "TA-12",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "revenue",
+      "confidence": 0.5748776798218468,
+      "text": "வணக்கம். நாங்கள் சமீபத்தில் இந்திரா நகர் விரிவாக்கத்தில் புதிதாக வீடு கட்டிக் கு"
+    },
+    {
+      "id": "TA-19",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.6912315417463946,
+      "text": "ஐயா, நான் முப்பது வருஷம் அரசு அலுவலகத்தில் எழுத்தராக இருந்தவன், மனு எப்படிப் போக"
+    },
+    {
+      "id": "TA-10",
+      "style": "ta",
+      "true": "revenue",
+      "predicted": "water_supply",
+      "confidence": 0.7394465668648667,
+      "text": "ஆத்துத் தண்ணி ஊருக்குள்ள வந்துடுச்சு!! வீட்டுக்குள்ள இடுப்பளவு தண்ணி, நாங்க ஏழு "
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 166.64206406276207,
+  "predict_ms_single_median": 15.074375027325004,
+  "predict_ms_single_p95": 493.15027258125826,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.8773242630385488
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.3,
+  "dup_test_config_file": "dup_config_aidev_20261217-1950.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 18,
+    "fp": 1,
+    "fn": 4,
+    "precision": 0.9473684210526315,
+    "recall": 0.8181818181818182,
+    "f1": 0.8780487804878049,
+    "n_true_pairs": 22,
+    "n_returned": 19,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.7777777777777778,
+    "recall_same": 1.0
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

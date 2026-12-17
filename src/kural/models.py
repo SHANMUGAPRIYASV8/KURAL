@@ -172,5 +172,103 @@ class TranslateE5(E5LR):
         return super().embed(english)
 
 
+# D28: translate when the e5 department confidence is below this (or the needs-human test fires).
+# Chosen on the AI-drafted development set (D27): 0.40 -> 7/80 translated, macro-F1 0.88;
+# 0.60 -> 27/80, 0.94; 0.80 -> 38/80, 0.95. 0.60 takes most of the gain for a third of the cost.
+TRANSLATE_BELOW = 0.60
+TRAIN_TRANSLATIONS = "petitions_en.jsonl"  # next to the training file: {"sha256", "english"} rows
+
+
+def _sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def english_training_texts(texts, translations_file=None) -> list[str]:
+    """English versions of the training petitions. Read from the committed translations file
+    (scripts/translate_training.py writes it), so a fresh laptop does not spend minutes
+    translating; a text missing from the file is translated now with Gemma."""
+    import json
+    from pathlib import Path
+    from kural.clean import detect_language
+    from kural.config import DATA_DIR
+    path = Path(translations_file) if translations_file else DATA_DIR / "generated" / TRAIN_TRANSLATIONS
+    known = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                known[row["sha256"]] = row["english"]
+    missing = [t for t in texts if _sha(t) not in known]
+    if missing:
+        from kural.translate import to_english
+        langs = [detect_language(mask_pii(t)) for t in missing]
+        for t, e in zip(missing, to_english(missing, langs)):
+            known[_sha(t)] = e
+    return [known[_sha(t)] for t in texts]
+
+
+class HybridE5(E5Rules):
+    """e5 + rules first; translate only when unsure (D28).
+
+    In words: the fast e5 model decides every petition. When it is unsure (the same test that
+    sends a petition to a clerk, D23, but with the confidence line raised to TRANSLATE_BELOW:
+    top department below 0.60, or the 2nd department at or above top2_threshold), the petition is translated to English with Gemma and a second
+    department model, trained on English translations of the training petitions, decides the
+    department instead. Urgency stays with e5 + rules (better Critical recall than translate-first
+    on the AI-drafted set), re-checked with the new department. Duplicates use the e5 vectors.
+    If translation is not available (no Gemma), the e5 answer is kept."""
+    name = "hybrid"
+
+    def __init__(self):
+        super().__init__()
+        self.en_dept_model = None
+        self.conf_threshold = None
+        self.top2_threshold = None
+
+    def fit(self, texts, depts, urgencies) -> None:
+        super().fit(texts, depts, urgencies)
+        english = english_training_texts(texts)
+        self.en_dept_model = _tuned_lr(depts).fit(encode(english, self.model_name), depts)
+        from kural.pipeline import needs_human_thresholds  # read here: avoids an import cycle
+        self.conf_threshold, self.top2_threshold = needs_human_thresholds()
+
+    def is_unsure(self, dept_proba: dict) -> bool:
+        ranked = sorted(dept_proba.values(), reverse=True)
+        second = ranked[1] if len(ranked) > 1 else 0.0
+        return (ranked[0] < max(self.conf_threshold, TRANSLATE_BELOW)
+                or second >= self.top2_threshold)
+
+    def predict_with_vectors(self, texts, vectors) -> list[dict]:
+        from kural.clean import detect_language
+        from kural.urgency import apply_rules
+        preds = super().predict_with_vectors(texts, vectors)
+        unsure = [i for i, p in enumerate(preds) if self.is_unsure(p["dept_proba"])]
+        for p in preds:
+            p["dept_source"] = "e5"
+        if not unsure:
+            return preds
+        try:
+            from kural.translate import to_english
+            sub = [texts[i] for i in unsure]
+            english = to_english(sub, [detect_language(mask_pii(t)) for t in sub],
+                                 use_cache=self.use_cache)
+        except Exception:  # no Gemma on this machine: keep the e5 answers
+            for i in unsure:
+                preds[i]["dept_source"] = "e5 (translation unavailable)"
+            return preds
+        proba = self.en_dept_model.predict_proba(encode(english, self.model_name, use_cache=self.use_cache))
+        for i, eng, row in zip(unsure, english, proba):
+            p = preds[i]
+            d = _proba_dict(self.en_dept_model, row, DEPARTMENTS)
+            p["e5_department"] = p["department"]
+            p["department"], p["dept_proba"] = max(d, key=d.get), d
+            p["dept_source"] = "translated"
+            p["english_text"] = eng
+            result = apply_rules(texts[i], p["department"], p["model_urgency"])
+            p["urgency"], p["urgency_reason"] = result["level"], result["reason"]
+        return preds
+
+
 SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR, "e5_rules": E5Rules,
-          "translate": TranslateE5}
+          "translate": TranslateE5, "hybrid": HybridE5}

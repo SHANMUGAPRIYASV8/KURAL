@@ -1,0 +1,214 @@
+{
+  "setup": "hybrid",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T20:07:41",
+  "git_commit": "dd05133",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.9366791395831598,
+  "urgency_macro_f1": 0.7587761674718196,
+  "critical_recall": 0.9473684210526315,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.8880844645550529,
+      "critical_recall": 1.0,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.6819727891156464,
+      "urgency_macro_f1": 0.7583710407239819,
+      "critical_recall": 1.0,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.4873737373737373,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.8492063492063492,
+      "critical_recall": 1.0,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      13,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      8,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      15,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      13,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "electricity",
+      "confidence": 0.37673377871246716,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TA-07",
+      "style": "ta",
+      "true": "sanitation",
+      "predicted": "water_supply",
+      "confidence": 0.40735861461788164,
+      "text": "என்னங்க இது, பிள்ளையார் கோவில் தெருவுல சாக்கடைத் தண்ணி பொங்கி வீட்டு வாசப்படி வர"
+    },
+    {
+      "id": "TA-14",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.5317674110423154,
+      "text": "எங்கள் தெருவின் பெயர்ப் பலகை காணாமல் போய் ஆறு மாதம் ஆகிறது, பார்சல் கொண்டு வருபவ"
+    },
+    {
+      "id": "TA-19",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.6912315417463946,
+      "text": "ஐயா, நான் முப்பது வருஷம் அரசு அலுவலகத்தில் எழுத்தராக இருந்தவன், மனு எப்படிப் போக"
+    },
+    {
+      "id": "TA-10",
+      "style": "ta",
+      "true": "revenue",
+      "predicted": "water_supply",
+      "confidence": 0.7394465668648667,
+      "text": "ஆத்துத் தண்ணி ஊருக்குள்ள வந்துடுச்சு!! வீட்டுக்குள்ள இடுப்பளவு தண்ணி, நாங்க ஏழு "
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 404.7538166749291,
+  "predict_ms_single_median": 15.95547900069505,
+  "predict_ms_single_p95": 1944.5097690273528,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.9366791395831598
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.3,
+  "dup_test_config_file": "dup_config_aidev_20261217-1950.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 18,
+    "fp": 1,
+    "fn": 4,
+    "precision": 0.9473684210526315,
+    "recall": 0.8181818181818182,
+    "f1": 0.8780487804878049,
+    "n_true_pairs": 22,
+    "n_returned": 19,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.7777777777777778,
+    "recall_same": 1.0
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

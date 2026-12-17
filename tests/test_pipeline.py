@@ -7,7 +7,7 @@ from kural.summary import summarise
 
 CONTRACT_KEYS = {"id", "language", "department", "dept_confidence", "dept_top2", "urgency",
                  "urgency_reason", "summary", "duplicates", "needs_human", "needs_human_reason",
-                 "masked_text", "latency_ms", "summary_method"}
+                 "masked_text", "latency_ms", "summary_method", "dept_source"}
 RANK = {"Normal": 0, "High": 1, "Critical": 2}
 
 

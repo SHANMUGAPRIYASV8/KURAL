@@ -27,7 +27,8 @@ These are commitments the judges have seen. Each one must exist at the end, or b
 { "id", "language", "department", "dept_confidence", "dept_top2": [..],
   "urgency": "Critical|High|Normal", "urgency_reason", "summary",
   "duplicates": [{"id","language","similarity","text_snippet"}],
-  "needs_human": bool, "needs_human_reason", "masked_text", "latency_ms" }
+  "needs_human": bool, "needs_human_reason", "masked_text", "latency_ms",
+  "summary_method", "dept_source": "e5|translated|e5 (translation unavailable)" }
 ```
 
 ## Labels

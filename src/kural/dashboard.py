@@ -53,6 +53,9 @@ def show_result(r: dict) -> None:
     """The result card for one freshly triaged petition."""
     st.markdown(f"**Urgency:** {badge(r['urgency'])} &nbsp; {r['urgency_reason']}", unsafe_allow_html=True)
     st.markdown(f"**Department:** {r['department']} (confidence {r['dept_confidence']:.2f})")
+    if r.get("dept_source") == "translated":
+        st.caption("The fast model was unsure, so the petition was translated to English "
+                   "and the department was decided on the translation.")
     if r["needs_human"]:
         needs_human_box(r["needs_human_reason"], r["dept_top2"])
     st.markdown(f"**Summary:** {r['summary']}  \n<small>summary method: `{r['summary_method']}`</small>",

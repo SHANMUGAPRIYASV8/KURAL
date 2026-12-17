@@ -20,7 +20,7 @@ import numpy as np
 from kural.clean import detect_language, mask_pii
 from kural.config import CACHE_DIR, DATA_DIR, DEPARTMENTS, E5_MODEL, REPO_ROOT, URGENCY
 from kural.duplicates import DUP_MODES, DuplicateFinder
-from kural.models import E5Rules
+from kural.models import HybridE5
 from kural.multi_issue import fragment_predictions, two_problem_departments
 from kural.schema import Petition, load_jsonl
 from kural import summary as summary_module
@@ -183,7 +183,8 @@ class Kural:
     # ------------------------------------------------------------------ training
 
     def _load_or_train(self, train_file: Path, cache_file: Path):
-        key = _file_sha256(train_file) + "|" + E5_MODEL
+        # The key changes when the training data, the embedder or the setup changes (D28 hybrid).
+        key = _file_sha256(train_file) + "|" + E5_MODEL + "|hybrid-v1"
         if cache_file.exists():
             try:
                 saved = joblib.load(cache_file)
@@ -192,7 +193,7 @@ class Kural:
             except Exception:  # a broken or old cache file is simply retrained
                 pass
         records = load_jsonl(train_file)
-        setup = E5Rules()
+        setup = HybridE5()  # e5 + rules, translating only unsure petitions (D28)
         texts = [r.text for r in records]
         setup.fit(texts, [r.department for r in records], [r.urgency for r in records])
         vectors = setup.embed(texts)  # comes from the embedding cache: fit just computed them
@@ -261,6 +262,9 @@ class Kural:
                 "masked_text": masked,
                 "latency_ms": 0.0,  # filled in below, once everything else is done
                 "summary_method": method,
+                # "e5", or "translated" when the e5 model was unsure and the department came from
+                # the English translation (D28).
+                "dept_source": pred.get("dept_source", "e5"),
             }
             self._add_to_index(petition_id, masked, language, pred["department"], pred["urgency"],
                                ward, vector[0])

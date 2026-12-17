@@ -3,7 +3,7 @@ Kural (குரல், "voice") is offline AI triage for citizen petitions. It 
 
 Team STARK · HackNorth Polar Edition 2026 · Problem 1.3 Petition Triage Engine
 
-> **Status (17 Dec, checkpoint):** work in progress. The pipeline, API, clerk dashboard, urgency rules and evaluation harness run. All numbers so far are development numbers on synthetic data, not results; final results on our human-written test set go in `docs/EVAL.md`. Telugu is not claimed yet (see `docs/DECISIONS.md` D10).
+> **Status (17 Dec, evening):** the pipeline, API, clerk dashboard, urgency rules, OCR input and evaluation harness run. Numbers so far are on synthetic data and on an 80-petition AI-drafted set (first run clean, later used for fixes, see `docs/EVAL.md`); final results on our hand-written test set go in `docs/EVAL.md`. Telugu is not claimed yet (see `docs/DECISIONS.md` D10).
 
 ## How it works
 ```mermaid
@@ -11,6 +11,8 @@ flowchart LR
     A[Petition text<br/>en / ta / hi / mixed] --> B[Clean<br/>mask phone + Aadhaar<br/>detect language]
     B --> C[Embed<br/>multilingual-e5-base]
     C --> D[Classify<br/>logistic regression<br/>department + urgency]
+    D -->|unsure| T[Translate to English<br/>Gemma 3 4B on-device<br/>re-decide department]
+    T --> E
     D --> E[Urgency rules<br/>can only RAISE<br/>+ one-line reason]
     C --> F[Duplicate search<br/>remove language direction<br/>same ward + department<br/>FAISS cosine]
     B --> G[Summary<br/>Gemma 3 4B on-device<br/>template fallback]
@@ -20,7 +22,7 @@ flowchart LR
     H --> I[Clerk dashboard<br/>queue by urgency<br/>confirm / override<br/>override log]
 ```
 Everything runs on the laptop: no petition text leaves it (D5). Masking happens first, so nothing unmasked is stored or embedded.
-- **Department and urgency:** e5 sentence embeddings + logistic regression, trained on synthetic petitions in seconds (D3).
+- **Department and urgency:** e5 sentence embeddings + logistic regression, trained on synthetic petitions in seconds (D3). When that model is unsure (top department below 0.60, about a third of free-written petitions), the petition is translated to English on-device and a second model trained on English translations decides the department (D28). This kept most of the accuracy of translating everything at a fraction of the time (`docs/EVAL.md`).
 - **Urgency rules** (`docs/URGENCY.md`): 21 keyword rules in 4 languages that can only raise the model's level, never lower it, because a missed emergency costs more than a false alarm (D4). Each gives the reason shown to the clerk.
 - **Duplicates:** e5 vectors carry a strong "which language is this" signal, so a Tamil and an English description of the same problem look less alike than two unrelated English ones. We subtract each language's average vector, then search the same ward and department (D20).
 - **Needs human:** low department confidence, or two likely departments (a petition with two problems), sends the petition to a clerk with the top-2 shown.
@@ -37,7 +39,7 @@ Model files are cached in `.cache/huggingface` (and `.cache/easyocr` for the OCR
 ## Run
 ```
 uv run python -m kural.generate --seed 42 --n 400 --out data/generated/petitions.jsonl   # synthetic training data
-uv run python -m kural.eval --setup e5 --split val                                         # setups: tfidf, minilm, e5, e5_rules, translate (Gemma)
+uv run python -m kural.eval --setup e5 --split val                                         # setups: tfidf, minilm, e5, e5_rules, translate (Gemma), hybrid (the live one)
 uv run streamlit run src/kural/dashboard.py                                                # clerk dashboard
 uv run uvicorn kural.api:app --host 127.0.0.1 --port 8765                                  # local API: POST /triage, GET /queue, POST /override
 ```
