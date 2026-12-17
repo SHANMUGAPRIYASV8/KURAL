@@ -28,6 +28,7 @@ Classification: val split (316 train / 84 val, seed 42). Duplicates: 5-fold by i
 | 17 Dec | minilm | 382cf35 | 0.85 / 0.27 / 0.80 / 0.44 / 0.62 | 0.73 | 0.63 | + dept · 0.55 | 0.52 | 7.2 |
 | 17 Dec | e5 | 382cf35 | 0.85 / 0.81 / 0.84 / 0.54 / 0.78 | 0.74 | 0.56 | + dept · 0.41 | 0.80 | 10.7 |
 | 17 Dec | e5 + rules | 382cf35 | same as e5 | 0.84 | 1.00 | + dept · 0.41 | 0.80 | 11.5 |
+| 17 Dec | translate-first (Gemma 3 4B translator; IndicTrans2 is gated) | see `results/translate_val_*.json` | 0.85 / 1.00 / 0.92 / 0.65 / 0.83 | 0.69 | 0.38 | + dept · 0.42 | 0.84 | 900 |
 
 e5 duplicate modes (pooled over 5 folds): all wards raw F1 0.38 (cross recall 0.00) · same ward raw 0.56 (0.00) · same ward + centred 0.76 (0.47) · + predicted dept 0.80 (0.53, near-miss false matches 8/20). Language centring is what makes cross-language matches possible (D20).
 Summary model (D21, M3 Pro, 40 dev petitions): gemma-3-4b-it-4bit median 0.63 s, p95 0.75 s (`results/summary_bench_gemma-3-4b-it-4bit_*.json`, re-run 17 Dec); Qwen2.5-1.5B 0.35 / 0.51 s (its file was deleted by mistake).
