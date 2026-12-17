@@ -156,5 +156,21 @@ class E5Rules(E5LR):
         return preds
 
 
-# Later: "translate" is added here, one class each.
-SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR, "e5_rules": E5Rules}
+class TranslateE5(E5LR):
+    """Ablation row "Translate-first (Gemma 3 4B as translator)": translate non-English petitions
+    to English, then the same e5 + LR path on the translated text."""
+    name = "translate"
+
+    def embed(self, texts) -> np.ndarray:
+        # The language comes from the script of the original text (as the live pipeline does).
+        # Duplicate finder: the caller centers these vectors with the ORIGINAL language label.
+        # The vectors are now mostly English, so centering should matter less.
+        from kural.clean import detect_language
+        from kural.translate import to_english
+        langs = [detect_language(mask_pii(t)) for t in texts]
+        english = to_english(texts, langs, use_cache=self.use_cache)
+        return super().embed(english)
+
+
+SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR, "e5_rules": E5Rules,
+          "translate": TranslateE5}
