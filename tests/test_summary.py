@@ -44,6 +44,25 @@ def test_model_error_or_timeout_falls_back(monkeypatch):
     assert summary.summarise("The lamp is off.", "en", "electricity", "Normal")[1] == "first_sentence"
 
 
+def test_missing_model_folder_falls_back_cleanly(monkeypatch):
+    """No model folder in the cache: no download, no crash, the first-sentence/template summary."""
+    monkeypatch.setenv("KURAL_SUMMARY_MODEL", "fake/not-downloaded")
+    monkeypatch.setattr(summary, "local_model_path", lambda name: None)
+    monkeypatch.setattr(summary, "_model", None)
+    monkeypatch.setattr(summary, "_load_failed", False)
+    assert summary.warm_up() is False
+    assert summary.summarise("The lamp is off.", "en", "electricity", "Normal") == ("The lamp is off.", "first_sentence")
+
+
+def test_off_switch_and_default_not_enabled_without_model(monkeypatch):
+    monkeypatch.setenv("KURAL_SUMMARY_MODEL", "off")
+    assert summary.enable_default_model() is False  # an explicit "off" is never overridden
+    monkeypatch.delenv("KURAL_SUMMARY_MODEL")
+    monkeypatch.setattr(summary, "local_model_path", lambda name: None)
+    assert summary.enable_default_model() is False  # model folder missing: stay off
+    assert "KURAL_SUMMARY_MODEL" not in os.environ
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(not os.environ.get("KURAL_SUMMARY_MODEL"), reason="KURAL_SUMMARY_MODEL not set")
 def test_real_model_tamil_petition():

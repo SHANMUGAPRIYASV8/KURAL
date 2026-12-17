@@ -3,10 +3,13 @@ After this, the demo runs with Wi-Fi off (D5). Run: uv run python scripts/prefet
 
 Downloads (sizes measured on the build Mac): multilingual-e5-base ~1.1 GB, MiniLM ~0.4 GB,
 gemma-3-4b-it-4bit ~3.2 GB (summary model, Apple Silicon only, needs `uv sync --extra summary`)."""
-import kural.config  # noqa: F401  (sets HF_HOME to <repo>/.cache/huggingface before any download)
-from huggingface_hub import snapshot_download
+import os
 
-from kural.config import E5_MODEL, MINILM_MODEL
+os.environ["HF_HUB_OFFLINE"] = "0"  # this script is the one place that may go online (kural.config defaults to offline)
+import kural.config  # noqa: E402,F401  (sets HF_HOME to <repo>/.cache/huggingface before any download)
+from huggingface_hub import snapshot_download  # noqa: E402
+
+from kural.config import E5_MODEL, MINILM_MODEL  # noqa: E402
 
 SUMMARY_MODEL = "mlx-community/gemma-3-4b-it-4bit"  # D21
 

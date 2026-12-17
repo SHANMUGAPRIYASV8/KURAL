@@ -30,6 +30,19 @@ def test_summary_template_for_other_languages():
     assert s == "Water supply complaint (High): Drinking water supply stopped: essential service out"
 
 
+def test_needs_human_thresholds_come_from_results_file(tmp_path, monkeypatch):
+    from kural import pipeline
+    monkeypatch.setattr(pipeline, "RESULTS_DIR", tmp_path)
+    assert pipeline.needs_human_thresholds() == (pipeline.CONF_THRESHOLD, pipeline.TOP2_THRESHOLD)
+    (tmp_path / "needs_human_20260101-000000.json").write_text(
+        json.dumps({"chosen": {"conf_threshold": 0.1, "top2_threshold": 0.9}}))
+    (tmp_path / "needs_human_20260202-000000.json").write_text(  # the newest one wins
+        json.dumps({"chosen": {"conf_threshold": 0.4, "top2_threshold": 0.45}}))
+    assert pipeline.needs_human_thresholds() == (0.4, 0.45)
+    (tmp_path / "needs_human_20260303-000000.json").write_text("not json")  # broken file is skipped
+    assert pipeline.needs_human_thresholds() == (0.4, 0.45)
+
+
 # ---- full pipeline (slow: loads e5)
 
 @pytest.fixture(scope="module")

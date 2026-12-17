@@ -30,7 +30,9 @@ Classification: val split (316 train / 84 val, seed 42). Duplicates: 5-fold by i
 | 17 Dec | e5 + rules | 382cf35 | same as e5 | 0.84 | 1.00 | + dept · 0.41 | 0.80 | 11.5 |
 
 e5 duplicate modes (pooled over 5 folds): all wards raw F1 0.38 (cross recall 0.00) · same ward raw 0.56 (0.00) · same ward + centred 0.76 (0.47) · + predicted dept 0.80 (0.53, near-miss false matches 8/20). Language centring is what makes cross-language matches possible (D20).
-Summary model (D21, M3 Pro, 40 dev petitions): gemma-3-4b-it-4bit median 0.63 s, p95 0.76 s; Qwen2.5-1.5B 0.35 / 0.51 s. Bench result files were deleted by mistake; re-run before quoting (T15).
+Summary model (D21, M3 Pro, 40 dev petitions): gemma-3-4b-it-4bit median 0.63 s, p95 0.75 s (`results/summary_bench_gemma-3-4b-it-4bit_*.json`, re-run 17 Dec); Qwen2.5-1.5B 0.35 / 0.51 s (its file was deleted by mistake).
+End-to-end `Kural.process()` latency (M3 Pro, 40 dev petitions, warm): summary on median 638 ms, p95 760 ms; summary off 12.9 / 16.5 ms (`results/latency_e2e_*.json`). The demo Air M5 is not measured yet (T9).
+needs_human (D23, val n=84): 22.6% sent to a clerk; accuracy on the rest 0.89; 11/18 wrong routings caught (`results/needs_human_*.json`).
 
 ## Results (fill only from `eval` runs; record date, commit and seed)
 ### Ablation (deck slide 8)

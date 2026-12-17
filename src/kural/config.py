@@ -10,6 +10,9 @@ CACHE_DIR = REPO_ROOT / ".cache"
 # D7: keep model downloads inside the repo. This must run before anything imports
 # Hugging Face libraries, so import kural.config first. setdefault lets a user override it.
 os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
+# D5: the demo must run with Wi-Fi off. Offline mode makes Hugging Face libraries load models from
+# .cache/ only and never contact the internet. scripts/prefetch_models.py turns it off to download.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 E5_MODEL = "intfloat/multilingual-e5-base"
 MINILM_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

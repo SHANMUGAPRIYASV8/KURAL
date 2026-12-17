@@ -32,7 +32,8 @@ def show_result(r: dict) -> None:
     if r["needs_human"]:
         st.warning(f"Needs a human: {r['needs_human_reason']}")
         st.write("Top 2 departments: " + ", ".join(f"{d['department']} ({d['prob']:.2f})" for d in r["dept_top2"]))
-    st.markdown(f"**Summary:** {r['summary']}")
+    st.markdown(f"**Summary:** {r['summary']}  \n<small>summary method: `{r['summary_method']}`</small>",
+                unsafe_allow_html=True)
     if r["duplicates"]:
         st.markdown("**Possible duplicates:**")
         for d in r["duplicates"]:
@@ -80,6 +81,7 @@ for q in queue:
         top.markdown(f"{badge(q['final_urgency'])} &nbsp; **{q['final_department']}** &nbsp; `{q['id']}` &nbsp; "
                      f"{q.get('ward') or ''}", unsafe_allow_html=True)
         mid.write(q["summary"])
+        mid.caption(f"summary method: {q.get('summary_method', 'n/a')}")
         st.caption(f"{q['urgency_reason']} | status: {q['status']}"
                    + (f" | NEEDS HUMAN: {q['needs_human_reason']}" if q["needs_human"] else ""))
         c1, c2, c3, c4, c5 = st.columns([2, 2, 2, 3, 2])

@@ -2,11 +2,13 @@
 
 Only the fallback exists so far (decision D13): English petitions get their first sentence,
 other languages get an English template built from our own outputs (department, urgency,
-urgency reason). A local LLM (mlx-lm) is used when KURAL_SUMMARY_MODEL is set.
+urgency reason). A local LLM (mlx-lm) is used when KURAL_SUMMARY_MODEL names a model; the pipeline turns
+the D21 model on by default when it is in the cache (KURAL_SUMMARY_MODEL=off disables it).
 """
 import os
 import re
 import time
+from pathlib import Path
 
 MAX_WORDS = 20
 
@@ -38,8 +40,40 @@ _model = None            # (model, tokenizer, name), loaded once on first use
 _load_failed = False
 
 
+DEFAULT_MODEL = "mlx-community/gemma-3-4b-it-4bit"  # D21
+
+
 def _model_id():
-    return os.environ.get("KURAL_SUMMARY_MODEL", "").strip()
+    """Model named by KURAL_SUMMARY_MODEL; "off" (or empty) means no model."""
+    name = os.environ.get("KURAL_SUMMARY_MODEL", "").strip()
+    return "" if name.lower() == "off" else name
+
+
+def local_model_path(name: str):
+    """Folder of an already-downloaded model inside the repo cache, or None.
+    Loading from this folder never touches the network (the demo must work with Wi-Fi off)."""
+    if os.path.isdir(name):
+        return Path(name)
+    import kural.config  # noqa: F401  makes sure HF_HOME points into the repo
+    hub = Path(os.environ["HF_HOME"]) / "hub" / ("models--" + name.replace("/", "--")) / "snapshots"
+    for snap in sorted(hub.glob("*")) if hub.is_dir() else []:
+        if (snap / "config.json").exists():
+            return snap
+    return None
+
+
+def enable_default_model() -> bool:
+    """Turn the summary model on by default when it can work: KURAL_SUMMARY_MODEL is unset,
+    mlx-lm imports, and the model folder exists in the repo cache. An explicit value
+    (a model id, or "off") is never overridden. Returns True if a model is now selected."""
+    if "KURAL_SUMMARY_MODEL" not in os.environ:
+        try:
+            import mlx_lm  # noqa: F401
+        except Exception:
+            return False
+        if local_model_path(DEFAULT_MODEL) is not None:
+            os.environ["KURAL_SUMMARY_MODEL"] = DEFAULT_MODEL
+    return bool(_model_id())
 
 
 def _load():
@@ -51,9 +85,11 @@ def _load():
     if not name:
         return None
     try:
-        import kural.config  # noqa: F401  sets HF_HOME so weights land in .cache/ (D7)
+        path = local_model_path(name)  # local folder only: never download at demo time
+        if path is None:
+            raise FileNotFoundError(name)
         from mlx_lm import load
-        model, tokenizer = load(name)
+        model, tokenizer = load(str(path))
         _model = (model, tokenizer, name)
     except Exception:  # missing mlx-lm, no weights, not Apple Silicon...
         _load_failed = True

@@ -22,11 +22,12 @@ from kural.config import CACHE_DIR, DATA_DIR, DEPARTMENTS, E5_MODEL, REPO_ROOT, 
 from kural.duplicates import DUP_MODES, DuplicateFinder
 from kural.models import E5Rules
 from kural.schema import Petition, load_jsonl
+from kural import summary as summary_module
 from kural.summary import summarise
 
 # needs_human thresholds (SPEC promise 5).
-# ASSUMPTION: 0.5 and 0.3 are first guesses, not measured.
-# TODO(tune): pick both on the validation split (docs/EVAL.md) before quoting any number.
+# ASSUMPTION: 0.5 and 0.3 are first guesses, used ONLY when no results/needs_human_*.json exists.
+# The tuned pair comes from scripts/tune_needs_human.py (see needs_human_thresholds below).
 CONF_THRESHOLD = 0.5  # below this top-department probability, a clerk should check
 TOP2_THRESHOLD = 0.3  # second department at or above this probability: likely two problems
 
@@ -85,6 +86,21 @@ def dup_config_from_results() -> tuple[str, float]:
     return DEFAULT_DUP_MODE, DEFAULT_DUP_THRESHOLD
 
 
+def needs_human_thresholds() -> tuple[float, float]:
+    """(conf_threshold, top2_threshold) chosen by scripts/tune_needs_human.py on the validation
+    split: read from the newest results/needs_human_*.json that has both, else the ASSUMPTION
+    constants above."""
+    for path in sorted(RESULTS_DIR.glob("needs_human_*.json"), reverse=True):
+        try:
+            chosen = json.loads(path.read_text(encoding="utf-8")).get("chosen", {})
+            conf, top2 = chosen["conf_threshold"], chosen["top2_threshold"]
+        except (OSError, ValueError, KeyError, AttributeError):
+            continue
+        if isinstance(conf, (int, float)) and isinstance(top2, (int, float)):
+            return float(conf), float(top2)
+    return CONF_THRESHOLD, TOP2_THRESHOLD
+
+
 def dup_threshold_from_results() -> float:
     return dup_config_from_results()[1]
 
@@ -99,6 +115,16 @@ class Kural:
         self.queue_file = Path(queue_file)
         self.overrides_file = Path(overrides_file)
         self._lock = threading.Lock()  # the API may call from several threads
+        self.conf_threshold, self.top2_threshold = needs_human_thresholds()
+
+        # Summary model (D21): on by default when mlx-lm and the cached weights are there;
+        # KURAL_SUMMARY_MODEL=off turns it off. Warm it up now so the first petition is fast.
+        # Any problem just means the template / first-sentence summary is used instead.
+        try:
+            summary_module.enable_default_model()
+            summary_module.warm_up()
+        except Exception:
+            pass
 
         # 1. Train (or load) the classifier. Real timings: no embedding cache for live petitions.
         self.setup, vectors, records = self._load_or_train(Path(train_file), Path(model_cache))
@@ -212,13 +238,12 @@ class Kural:
             _rewrite_jsonl(self.queue_file, self._queue)
         return result
 
-    @staticmethod
-    def _needs_human(confidence: float, ranked) -> tuple[bool, str]:
+    def _needs_human(self, confidence: float, ranked) -> tuple[bool, str]:
         """Promise 5: low confidence, or a strong second department (likely two problems)."""
-        if confidence < CONF_THRESHOLD:
+        if confidence < self.conf_threshold:
             return True, f"Low confidence ({confidence:.2f}): please check the department"
         (_, _), (second, second_p) = ranked[0], ranked[1]
-        if second_p >= TOP2_THRESHOLD:
+        if second_p >= self.top2_threshold:
             return True, f"May contain two problems: {ranked[0][0]} and {second}"
         return False, ""
 

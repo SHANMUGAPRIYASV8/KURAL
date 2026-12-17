@@ -1,0 +1,331 @@
+{
+ "model": "mlx-community/gemma-3-4b-it-4bit",
+ "stats": {
+  "load_s": 4.97,
+  "median_s": 0.631,
+  "p95_s": 0.753,
+  "n": 40
+ },
+ "summaries": [
+  {
+   "id": "gen-0004",
+   "language": "en",
+   "department": "health",
+   "text": "Kindly send the fogging machine to Bazaar Street, near the market, as the mosquito nuisance has increased.",
+   "summary": "A mosquito nuisance has increased and requires fogging at Bazaar Street near the market.",
+   "latency_s": 0.5155
+  },
+  {
+   "id": "gen-0011",
+   "language": "en",
+   "department": "police",
+   "text": "Sir, Every day a group of youths passes remarks at girls on 3rd Cross Street, near the market; this eve teasing has become a daily harassment.",
+   "summary": "Daily harassment through verbal abuse of girls is occurring on 3rd Cross Street near the market.",
+   "latency_s": 0.6204
+  },
+  {
+   "id": "gen-0012",
+   "language": "en",
+   "department": "roads",
+   "text": "Sir, please look into this. There is a deep pothole on Housing Board Colony, near the market, and 6 two-wheelers have fallen into it this week; accidents will continue. Small children and old people live in this area. We informed the local office earlier but nothing happened.",
+   "summary": "A dangerous deep pothole exists on Housing Board Colony near the market, posing a safety risk.",
+   "latency_s": 0.669
+  },
+  {
+   "id": "gen-0014",
+   "language": "en",
+   "department": "police",
+   "text": "Vehicles are parked wrongly on Lake View Road, near the ration shop, and block the lane; please take action on parking. Thanks in advance.",
+   "summary": "Vehicles are illegally parked on Lake View Road, obstructing the lane near the ration shop.",
+   "latency_s": 0.605
+  },
+  {
+   "id": "gen-0034",
+   "language": "en",
+   "department": "electricity",
+   "text": "The bill I received for my house on Canal Bank Road, near the ration shop, shows a reading much higher than my usage; kindly verify the meter reading. Thanks in advance. My phone number is [PHONE].",
+   "summary": "The electricity bill for Canal Bank Road, near the ration shop, indicates a significantly higher reading than actual usage.",
+   "latency_s": 0.6823
+  },
+  {
+   "id": "gen-0035",
+   "language": "en",
+   "department": "health",
+   "text": "To the Commissioner, One person in a house on Bazaar Street, near the temple, is down with dengue and there is stagnant water outside, so it may spread to others. Please act today, it is getting worse.",
+   "summary": "Stagnant water near a dengue case on Bazaar Street poses a risk of further spread.",
+   "latency_s": 0.6076
+  },
+  {
+   "id": "gen-0038",
+   "language": "en",
+   "department": "revenue",
+   "text": "The address on the ration card of our house on Station Road, near the ration shop, is wrong because it shows the old door number; kindly correct it. This is not an emergency, but it needs attention. Awaiting your reply.",
+   "summary": "The petition requests a correction to the incorrect address on a ration card due to an outdated door number.",
+   "latency_s": 0.6499
+  },
+  {
+   "id": "gen-0045",
+   "language": "en",
+   "department": "police",
+   "text": "Sir, please look into this. A neighbour on Lake View Road, near the bus stand, is threatening to kill my family and beating my brother; we are scared for our lives. We informed the local office earlier but nothing happened.",
+   "summary": "A neighbor is threatening violence and assaulting a family member on Lake View Road near the bus stand.",
+   "latency_s": 0.6272
+  },
+  {
+   "id": "gen-0046",
+   "language": "en",
+   "department": "water_supply",
+   "text": "Sir, The main pipeline leak on Lake View Road, near the park, is getting bigger; there is water wasting on road all day. Small children and old people live in this area. It has been like this for 3 days. Thanks in advance.",
+   "summary": "A significant leak in the main pipeline on Lake View Road is causing water waste and concern for vulnerable residents.",
+   "latency_s": 0.6805
+  },
+  {
+   "id": "gen-0048",
+   "language": "en",
+   "department": "police",
+   "text": "Dear sir/madam, A child missing from Market Street, near the community hall, since this evening; we fear the child was kidnapped. We informed the local office earlier but nothing happened. Please act today, it is getting worse.",
+   "summary": "A child has vanished from near the community hall on Market Street, and we fear abduction.",
+   "latency_s": 0.617
+  },
+  {
+   "id": "gen-0001",
+   "language": "ta",
+   "department": "health",
+   "text": "மதிப்பிற்குரிய ஐயா, கால்வாய்க்கரை சாலை பகுதி பூங்கா அருகே சுகாதார நிலையத்தில் பிபி, சுகர் மாத்திரைகள் மருந்து இல்லை என்று நோயாளிகளை அனுப்புகிறார்கள். இப்பகுதியில் குழந்தைகளும் முதியவர்களும் வசிக்கிறார்கள்.",
+   "summary": "The petition requests that essential medications, like blood pressure and sugar tablets, be available at the health center near the...",
+   "latency_s": 0.7529
+  },
+  {
+   "id": "gen-0003",
+   "language": "ta",
+   "department": "revenue",
+   "text": "3வது குறுக்குத் தெரு பகுதி ரேஷன் கடை அருகே என் நிலத்தின் கிரையப் பத்திரத்துக்குப் பிறகு நில ஆவணத்தில் பெயர் மாற்ற வேண்டும். நன்றி.",
+   "summary": "The petition requests a name change on a land deed due to a ration shop near the street.",
+   "latency_s": 0.6571
+  },
+  {
+   "id": "gen-0005",
+   "language": "ta",
+   "department": "electricity",
+   "text": "3வது குறுக்குத் தெரு பகுதி சமுதாயக் கூடம் அருகே ஒரு தெருவிளக்கு எரியவில்லை, பல்பை மாற்றவும். Thank you ஐயா.",
+   "summary": "A street light near the community hall on Third Cross Street is not working and needs a replacement.",
+   "latency_s": 0.934
+  },
+  {
+   "id": "gen-0007",
+   "language": "ta",
+   "department": "revenue",
+   "text": "கிழக்கு ரத வீதி பகுதி கோயில் அருகே என் மனையின் பட்டாவில் பழைய உரிமையாளரின் பெயர் உள்ளது, பெயர் மாற்றம் செய்யவும். வார்டு அலுவலகத்தில் ஏற்கனவே தெரிவித்துள்ளேன். உங்கள் பதிலை எதிர்பார்க்கிறேன்.",
+   "summary": "The petition requests a name change for a property deed located near a temple in East Radhi Street.",
+   "latency_s": 0.7409
+  },
+  {
+   "id": "gen-0008",
+   "language": "ta",
+   "department": "water_supply",
+   "text": "பூங்கா அவென்யூ பகுதி சமுதாயக் கூடம் அருகே உள்ள என் வீட்டுக்கு புதிய குடிநீர் இணைப்பு கேட்டு விண்ணப்பித்துள்ளேன், நிலையை தெரிவிக்கவும். இது அவசரம் இல்லை, ஆனால் கவனிக்க வேண்டும். இப்பகுதி மக்களும் இதையே விரும்புகிறார்கள்.",
+   "summary": "Residents of the Park Avenue area request a new water connection near the community hall.",
+   "latency_s": 0.5989
+  },
+  {
+   "id": "gen-0010",
+   "language": "ta",
+   "department": "roads",
+   "text": "பூங்கா அவென்யூ பகுதி கோயில் அருகே பெரிய மரம் சாய்ந்து விழும் நிலையில் உள்ளது, வீடுகள் மேல் சாய்ந்திருக்கிறது. Please action எடுக்கவும்.",
+   "summary": "A large tree near the temple on Park Avenue is dangerously leaning towards houses, requiring immediate action.",
+   "latency_s": 0.6102
+  },
+  {
+   "id": "gen-0018",
+   "language": "ta",
+   "department": "electricity",
+   "text": "Respected Sir, கிழக்கு ரத வீதி பகுதியில் கோயில் அருகே மின்கம்பி அறுந்து கீழே கிடக்கிறது, மின்சாரம் பாய்கிறது. இப்பகுதியில் குழந்தைகளும் முதியவர்களும் வசிக்கிறார்கள். ஏற்கனவே அலுவலகத்தில் சொன்னோம், நடவடிக்கை இல்லை. உடனடி நடவடிக்கை எடுக்கவும்.",
+   "summary": "A downed power line near a temple in கிழக்கு ரத வீதி is causing a dangerous electrical hazard.",
+   "latency_s": 0.6349
+  },
+  {
+   "id": "gen-0020",
+   "language": "ta",
+   "department": "electricity",
+   "text": "Respected Sir, 3வது குறுக்குத் தெரு பகுதி சமுதாயக் கூடம் அருகே கம்பத்தில் ஒரு விளக்கு மட்டும் ஒளிரவில்லை, பல்பை மாற்றித் தர வேண்டும்.",
+   "summary": "A light fixture near the community hall on Third Cross Street is not working.",
+   "latency_s": 0.5358
+  },
+  {
+   "id": "gen-0025",
+   "language": "ta",
+   "department": "water_supply",
+   "text": "கால்வாய்க்கரை சாலை பகுதி சந்தை அருகே மேல்நிலைத் தொட்டியின் மோட்டார் பழுதானதால் தண்ணீர் வரவில்லை, குடிநீர் இல்லை. இப்பகுதியில் குழந்தைகளும் முதியவர்களும் வசிக்கிறார்கள்.",
+   "summary": "The water supply has stopped in the market area near the canal road due to a faulty motor at the...",
+   "latency_s": 0.6928
+  },
+  {
+   "id": "gen-0028",
+   "language": "ta",
+   "department": "police",
+   "text": "3வது குறுக்குத் தெரு பகுதி பூங்கா அருகே பக்கத்து வீட்டுக்காரர் கொலை மிரட்டல் விடுத்து என் சகோதரனை அடித்து விட்டார், காப்பாற்றுங்கள்.",
+   "summary": "A neighbor threatened my brother with violence near the community park on Third Cross Street, and we need help.",
+   "latency_s": 0.6464
+  },
+  {
+   "id": "gen-0006",
+   "language": "hi",
+   "department": "revenue",
+   "text": "स्टेशन रोड में बाज़ार के पास छात्रवृत्ति की आखिरी तारीख पास है और मेरा आय प्रमाण पत्र 8 दिन से नहीं आया। हमने पहले दफ्तर में बताया था, कुछ नहीं हुआ। कृपया शीघ्र कार्रवाई करें।",
+   "summary": "The petition requests urgent action regarding a missed scholarship deadline at the market area near the station.",
+   "latency_s": 0.5983
+  },
+  {
+   "id": "gen-0009",
+   "language": "hi",
+   "department": "electricity",
+   "text": "सर, नहर किनारा रोड में बस स्टैंड के पास पूरी गली में स्ट्रीट लाइट बंद है, रात में अंधेरा रहता है। कृपया आज ही कार्रवाई करें, हालत बिगड़ रही है। 7 दिन से यही हाल है।",
+   "summary": "The streetlights along the road near the bus stand are consistently out, causing darkness at night.",
+   "latency_s": 0.6115
+  },
+  {
+   "id": "gen-0013",
+   "language": "hi",
+   "department": "roads",
+   "text": "महोदय, बाज़ार गली में मंदिर के पास स्पीड ब्रेकर बनवाइए, गाड़ियां तेज़ चलती हैं। धन्यवाद।",
+   "summary": "A speed bump should be installed near the temple on Bazaar Street.",
+   "latency_s": 0.4659
+  },
+  {
+   "id": "gen-0019",
+   "language": "hi",
+   "department": "sanitation",
+   "text": "बरसात के मौसम से पहले लेक व्यू रोड में राशन की दुकान के पास नालियों की गाद निकलवाएं। इलाके के लोग भी यही चाहते हैं।",
+   "summary": "The residents of Lake View Road request the removal of debris from the drains near the grocery store.",
+   "latency_s": 0.6084
+  },
+  {
+   "id": "gen-0021",
+   "language": "hi",
+   "department": "roads",
+   "text": "Respected Sir, पार्क एवेन्यू में पार्क के पास दरार वाली दीवार सड़क की तरफ झुक गई है, दीवार गिरने वाली है, राहगीरों को खतरा है। हमने पहले दफ्तर में बताया था, कुछ नहीं हुआ। पास में स्कूल है और बच्चे रोज़ यहाँ से गुज़रते हैं। कृपया शीघ्र कार्रवाई करें।",
+   "summary": "A wall on Park Avenue near the park is dangerously leaning and threatening pedestrians, especially children.",
+   "latency_s": 0.6593
+  },
+  {
+   "id": "gen-0023",
+   "language": "hi",
+   "department": "revenue",
+   "text": "पार्क एवेन्यू में मंदिर के पास से जाति प्रमाण पत्र का आवेदन दो महीने पहले दिया था, अब तक जवाब नहीं, कृपया स्थिति बताएं। इलाके के लोग भी यही चाहते हैं। आपके उत्तर की प्रतीक्षा है।",
+   "summary": "The petition requests an update on a caste certificate application submitted two months prior near a temple in Park Avenue.",
+   "latency_s": 0.6494
+  },
+  {
+   "id": "gen-0024",
+   "language": "hi",
+   "department": "police",
+   "text": "महोदय, हाउसिंग बोर्ड कॉलोनी में राशन की दुकान के पास शादी हॉल में लाउडस्पीकर तय समय के बाद भी बजते हैं, कृपया सीमा में रहने को कहें। कृपया शीघ्र कार्रवाई करें।",
+   "summary": "The petition requests that loudspeakers in a wedding hall near a ration shop in a housing colony be limited to...",
+   "latency_s": 0.7022
+  },
+  {
+   "id": "gen-0029",
+   "language": "hi",
+   "department": "water_supply",
+   "text": "माननीय महोदय, तीसरी क्रॉस स्ट्रीट में सामुदायिक भवन के पास पानी आ रहा है लेकिन आज दबाव बहुत कम है, कृपया वाल्व जाँच लें।",
+   "summary": "The water pressure is very low and water is flowing near the community hall on Third Cross Street.",
+   "latency_s": 0.6366
+  },
+  {
+   "id": "gen-0032",
+   "language": "hi",
+   "department": "revenue",
+   "text": "Respected Sir, नहर किनारा रोड में सामुदायिक भवन के पास छात्रवृत्ति की आखिरी तारीख पास है और मेरा आय प्रमाण पत्र 4 दिन से नहीं आया। एक और समस्या: नहर किनारा रोड में सामुदायिक भवन के पास कुत्तों का झुंड घूमता रहता है, कृपया पशु दल से उन्हें उठवाएं। कृपया शीघ्र कार्रवाई करें। मेरा आधार नंबर [AADHAAR] है।",
+   "summary": "The petition requests removal of a group of dogs and delivery of a scholarship deadline pass.",
+   "latency_s": 0.6301
+  },
+  {
+   "id": "gen-0040",
+   "language": "hi",
+   "department": "roads",
+   "text": "पार्क एवेन्यू में मंदिर के पास नाम का बोर्ड नहीं है और आने वालों को गली नहीं मिलती, नया बोर्ड लगवा दें।",
+   "summary": "There is no sign indicating the name of the street near the temple on Park Avenue, causing confusion for visitors.",
+   "latency_s": 0.6742
+  },
+  {
+   "id": "gen-0002",
+   "language": "tanglish",
+   "department": "police",
+   "text": "Vanakkam sir, Eri Karai Road la kovil pakkathula daily sila payyanunga kindal panraanga, ponnunga bayappadraanga. Innaikae action edunga, nilamai mosamaaguthu.",
+   "summary": "People are disturbing the peace by playing music loudly on Eri Karai Road daily.",
+   "latency_s": 0.5897
+  },
+  {
+   "id": "gen-0015",
+   "language": "tanglish",
+   "department": "health",
+   "text": "Housing Board Colony la kovil pakkathula oru veetla dengue confirm aagiruku, suthi thanni nikkudhu, noi parava vaaippu irukku. Pakkathula school irukku, pasanga daily inga poraanga. Nandri.",
+   "summary": "There is a confirmed dengue fever case in the Housing Board Colony, and the area lacks clean water.",
+   "latency_s": 0.689
+  },
+  {
+   "id": "gen-0016",
+   "language": "tanglish",
+   "department": "roads",
+   "text": "Vanakkam sir, Kovil Street la bus stand pakkathula road nadula manhole moodi illa, night la two wheeler vilunthuduvaanga.",
+   "summary": "There is no manhole on the road near the bus stand on Kovil Street, posing a danger to two-wheelers at...",
+   "latency_s": 0.7839
+  },
+  {
+   "id": "gen-0017",
+   "language": "tanglish",
+   "department": "roads",
+   "text": "Mazhai ku aprom Eri Karai Road la community hall pakkathula road ulvaangiduchu, vandi maatikkuthu, accident aaguthu.",
+   "summary": "The community hall on Eri Karai Road needs repairs due to poor road conditions, causing accidents.",
+   "latency_s": 0.617
+  },
+  {
+   "id": "gen-0022",
+   "language": "tanglish",
+   "department": "revenue",
+   "text": "Housing Board Colony la ration kadai pakkathula irundhu community certificate ku apply panni rendu maasam aachu, status sollunga. Ward office la already sollitten. Reply ku waiting.",
+   "summary": "The community certificate application for residents of the Housing Board Colony requires an extension of time.",
+   "latency_s": 0.5829
+  },
+  {
+   "id": "gen-0026",
+   "language": "tanglish",
+   "department": "sanitation",
+   "text": "Respected sir, Bazaar Street la bus stand pakkathula drainage block aagi saakkadai overflow aagi road la odudhu. Thank you sir.",
+   "summary": "The drainage blockage at the bus stand on Bazaar Street is causing overflow and flooding the road.",
+   "latency_s": 0.5985
+  },
+  {
+   "id": "gen-0027",
+   "language": "tanglish",
+   "department": "police",
+   "text": "Vanakkam sir, Housing Board Colony la ration kadai pakkathula vandi thappa park pannraanga, theru adaichukkudhu, action edunga. Ward office la already sollitten. Idhu emergency illa, aana paakkanum. Nandri.",
+   "summary": "A vendor is damaging property by setting up a ration shop in the Housing Board Colony, and action is requested.",
+   "latency_s": 0.723
+  },
+  {
+   "id": "gen-0030",
+   "language": "tanglish",
+   "department": "health",
+   "text": "Housing Board Colony la market pakkathula PHC la BP, sugar ku marunthu illa, veliya vaanga solraanga. Inga kozhandhai kuda vayasaanavanga um irukkaanga. Reply ku waiting.",
+   "summary": "Residents of the Housing Board Colony are experiencing difficulty accessing healthcare and are concerned about rising blood pressure.",
+   "latency_s": 0.6297
+  },
+  {
+   "id": "gen-0033",
+   "language": "tanglish",
+   "department": "health",
+   "text": "Vanakkam sir, Canal Bank Road la park pakkathula paambu kadichu ratham nikkala, ippove medical help anuppunga. Seekkiram action edunga please.",
+   "summary": "The petition requests action regarding overgrown trees blocking access to medical assistance on Canal Bank Road.",
+   "latency_s": 0.5902
+  },
+  {
+   "id": "gen-0036",
+   "language": "tanglish",
+   "department": "police",
+   "text": "Eri Karai Road la ration kadai pakkathula ovvoru naalum paiyanunga koottam ponnunga ah kindal panraanga, daily thollai aayiduchu. Innaikae action edunga, nilamai mosamaaguthu. Thank you sir.",
+   "summary": "We request action to stop the disruption of ration shop operations on Eri Karai Road.",
+   "latency_s": 0.6319
+  }
+ ]
+}
