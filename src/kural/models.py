@@ -1,7 +1,7 @@
 """Classifier setups for the ablation table. Every setup has the same two methods,
 so eval.py can run any of them: add a new class and register it in SETUPS."""
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegressionCV
 
 from kural.clean import mask_pii
 from kural.config import DEPARTMENTS, URGENCY
@@ -27,6 +27,15 @@ def _proba_dict(model, row, all_labels: list[str]) -> dict:
         probs[label] = float(p)
     return probs
 
+def _tuned_lr(labels):
+    """Logistic regression that picks C by cross-validation on the training labels.
+    Uses 5 folds, or fewer when the rarest class has fewer than 5 examples (tiny test fixtures)."""
+    from collections import Counter
+    folds = max(2, min(5, min(Counter(labels).values())))
+    return LogisticRegressionCV(
+        Cs=[0.1, 1, 10, 100], cv=folds, scoring="f1_macro", max_iter=3000, class_weight="balanced"
+    )
+
 
 class TfidfLR(Setup):
     """Baseline: TF-IDF character n-grams + logistic regression (one model per task)."""
@@ -40,14 +49,19 @@ class TfidfLR(Setup):
             analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True
         )
         # class_weight="balanced" so rare classes (Critical) are not ignored.
-        self.dept_model = LogisticRegression(max_iter=2000, class_weight="balanced")
-        self.urgency_model = LogisticRegression(max_iter=2000, class_weight="balanced")
+        # LogisticRegressionCV picks the regularisation strength C by 5-fold cross-validation
+        # on the TRAINING data only. With the default C=1 the baseline underfit badly
+        # (planner check, 17 Dec: CV macro-F1 0.65 at C=1 vs 0.77 at C=100), and an
+        # untuned baseline would make our other setups look better than they are.
+        # The models are built in fit(), because the number of folds depends on the data.
+        self.dept_model = None
+        self.urgency_model = None
 
     def fit(self, texts, depts, urgencies) -> None:
         # Mask phone/Aadhaar numbers first, so the model never sees them (SPEC promise 6).
         X = self.vectorizer.fit_transform([mask_pii(t) for t in texts])
-        self.dept_model.fit(X, depts)
-        self.urgency_model.fit(X, urgencies)
+        self.dept_model = _tuned_lr(depts).fit(X, depts)
+        self.urgency_model = _tuned_lr(urgencies).fit(X, urgencies)
 
     def predict(self, texts) -> list[dict]:
         X = self.vectorizer.transform([mask_pii(t) for t in texts])
