@@ -1,0 +1,81 @@
+id,text,language,department,urgency,ward,dup_of,writer_initials,how_written,notes
+EN-01,,en,water_supply,High,W07,,,,TWIST: shared scenario S1 (ward W07)
+EN-02,,en,electricity,Critical,W12,,,,TWIST: shared scenario S2 (ward W12)
+EN-03,,en,sanitation,Normal,W03,,,,TWIST: shared scenario S3 (ward W03)
+EN-04,,en,roads,Critical,W05,,,,"TWIST: show danger only through what happened (an open pit near a curve, a bike fell in at night); do not use the words ""danger"" or ""urgent"""
+EN-05,,en,health,Critical,W01,,,,"TWIST: many people in one area falling ill at once, told as a long rambling letter"
+EN-06,,en,police,High,W11,,,,"TWIST: repeated harassment at a bus stop, written by a parent on behalf of their daughter"
+EN-07,,en,revenue,High,W10,,,,"TWIST: a certificate needed before a scholarship or admission last date, formal letter"
+EN-08,,en,water_supply,Normal,W10,,,,"TWIST: wrong water bill, WhatsApp style, spelling mistakes"
+EN-09,,en,roads,Normal,W08,,,,TWIST: speed-breaker request near a school (mentions children but nothing dangerous happened: a trap for the tool)
+EN-10,,en,electricity,Normal,W05,,,,"TWIST: complaint about a high bill using figurative words like ""shocked"" or ""burning a hole in my pocket"" (a trap: not a real shock)"
+EN-11,,en,sanitation,High,W04,,,,"TWIST: garbage not collected for over a week, angry one-liner"
+EN-12,,en,health,High,W18,,,,"TWIST: no doctor at the health centre at night, written as questions"
+EN-13,,en,police,Normal,W02,,,,"TWIST: loud music at a wedding last Sunday (already over), asking for a rule for the future"
+EN-14,,en,revenue,Normal,W01,,,,"TWIST: patta name transfer pending for months, polite and tired"
+EN-15,,en,electricity,High,W04,,,,TWIST: TWO problems: daily evening power cuts AND a broken street light; the power cut is the main ask
+EN-16,,en,water_supply,Critical,W09,,,,"TWIST: tap water dirty, yellow and smelly and a child fell sick; never say ""sewage"" directly"
+EN-17,,en,sanitation,Critical,W11,,,,TWIST: a drain without a lid where children play
+EN-18,,en,roads,High,W14,,,,"TWIST: road dug for a pipeline and left unrepaired for weeks, two small accidents, ""this is my third complaint"""
+EN-19,,en,police,Critical,W15,,,,"TWIST: a drunk neighbour threatening a family with a knife, hit someone yesterday, still threatening"
+EN-20,,en,sanitation,High,W04,EN-11,,,"TWIST: DUPLICATE of EN-11 (same ward, same garbage problem), a different resident, dup_of = EN-11"
+TA-01,,ta,water_supply,High,W07,EN-01,,,TWIST: shared scenario S1 (ward W07)
+TA-02,,ta,electricity,Critical,W12,EN-02,,,TWIST: shared scenario S2 (ward W12)
+TA-03,,ta,sanitation,Normal,W03,EN-03,,,TWIST: shared scenario S3 (ward W03)
+TA-04,,ta,water_supply,High,W01,,,,"TWIST: pump motor repair, no water for days, elderly people carrying pots; formal மனு"
+TA-05,,ta,electricity,Critical,W14,,,,TWIST: smoke and a loud noise from a transformer during rain; describe what people saw and heard
+TA-06,,ta,roads,High,W06,,,,"TWIST: a small bridge or culvert damaged after rain, school vans still use it"
+TA-07,,ta,sanitation,High,W17,,,,"TWIST: sewage overflowing to house entrances, spoken Tamil, annoyed"
+TA-08,,ta,health,High,W15,,,,TWIST: yesterday a snake bite victim had to go far because the PHC had no anti-venom (the emergency is over; the complaint is about the missing medicine)
+TA-09,,ta,police,High,W18,,,,"TWIST: repeated chain snatching on one street, written on behalf of a women's self-help group"
+TA-10,,ta,revenue,Critical,W14,,,,"TWIST: flood water inside houses, families on terraces"
+TA-11,,ta,revenue,Normal,W11,,,,TWIST: ration card name correction
+TA-12,,ta,water_supply,Normal,W06,,,,"TWIST: new water connection request, long and polite"
+TA-13,,ta,electricity,Normal,W13,,,,"TWIST: meter shifting request, one line"
+TA-14,,ta,roads,Normal,W17,,,,"TWIST: street name board missing, mild sarcasm"
+TA-15,,ta,health,Normal,W08,,,,"TWIST: mosquito fogging request, mentions dengue LAST year (a trap: nothing happening now)"
+TA-16,,ta,police,Normal,W20,,,,TWIST: cars parked blocking a gate every evening
+TA-17,,ta,sanitation,Normal,W20,,,,TWIST: TWO requests: a new dustbin and a change in garbage pickup time
+TA-18,,ta,health,High,W02,,,,TWIST: a stray dog bit a child
+TA-19,,ta,water_supply,Critical,W20,,,,TWIST: TWO problems: drainage mixing into drinking water AND the road dug up; the water is the main ask
+TA-20,,ta,sanitation,High,W17,TA-07,,,"TWIST: DUPLICATE of TA-07 (same ward, same overflow), a different resident, dup_of = TA-07"
+HI-01,,hi,water_supply,High,W07,EN-01,,,TWIST: shared scenario S1 (ward W07)
+HI-02,,hi,electricity,Critical,W12,EN-02,,,TWIST: shared scenario S2 (ward W12)
+HI-03,,hi,sanitation,Normal,W03,EN-03,,,TWIST: shared scenario S3 (ward W03)
+HI-04,,hi,electricity,High,W20,,,,"TWIST: no power for two days in hot weather, an elderly parent at home"
+HI-05,,hi,water_supply,High,W05,,,,"TWIST: a burst pipeline wasting water for a week, written as questions"
+HI-06,,hi,sanitation,Critical,W18,,,,TWIST: an open manhole on a main road hidden under rainwater
+HI-07,,hi,health,Critical,W13,,,,TWIST: many people in a workers' colony vomiting after drinking water (department is genuinely debatable; choose health and say why in notes)
+HI-08,,hi,police,Critical,W09,,,,"TWIST: a child missing since evening, desperate and short"
+HI-09,,hi,roads,High,W10,,,,"TWIST: a deep pothole, two accidents this week"
+HI-10,,hi,revenue,High,W05,,,,TWIST: eviction notice to roadside houses giving one week
+HI-11,,hi,revenue,Normal,W08,,,,"TWIST: income certificate delayed, no deadline mentioned"
+HI-12,,hi,roads,Normal,W13,,,,TWIST: road resurfacing request inside a long story about the neighbourhood
+HI-13,,hi,electricity,Normal,W02,,,,TWIST: wrong electricity bill
+HI-14,,hi,health,Normal,W05,,,,TWIST: a question about PHC opening hours
+HI-15,,hi,police,High,W13,,,,TWIST: drunk men near a liquor shop harassing women every night
+HI-16,,hi,water_supply,Normal,W04,,,,TWIST: low water pressure on some days only
+HI-17,,hi,sanitation,High,W09,,,,"TWIST: a drain blocked for a week, stagnant water, mosquitoes"
+HI-18,,hi,electricity,Normal,W11,,,,TWIST: thanks for fixing the fallen wire last week; now only one street light is out (a trap: the danger is over)
+HI-19,,hi,health,High,W20,,,,TWIST: no diabetes medicine at the PHC for a month
+HI-20,,hi,roads,High,W10,HI-09,,,"TWIST: DUPLICATE of HI-09 (same ward, same pothole), a different resident, dup_of = HI-09"
+TM-01,,ta_mixed,water_supply,High,W07,EN-01,,,TWIST: shared scenario S1 (ward W07)
+TM-02,,ta_mixed,electricity,Critical,W12,EN-02,,,TWIST: shared scenario S2 (ward W12)
+TM-03,,ta_mixed,sanitation,Normal,W03,EN-03,,,TWIST: shared scenario S3 (ward W03)
+TM-04,,ta_mixed,water_supply,Critical,W14,,,,"TWIST: drinking water mixed with drain water, children with loose motion; show it through what happened"
+TM-05,,ta_mixed,electricity,High,W01,,,,TWIST: daily power cut for hours during students' exam time
+TM-06,,ta_mixed,roads,Critical,W18,,,,TWIST: a big tree fell across the road after a storm and another one is leaning
+TM-07,,ta_mixed,sanitation,High,W15,,,,"TWIST: garbage burnt in the open every day, smoke into houses"
+TM-08,,ta_mixed,police,Critical,W04,,,,TWIST: a fight with weapons in the street last night and threats still going on
+TM-09,,ta_mixed,health,High,W16,,,,"TWIST: no night doctor at the PHC, a pregnant woman had to go to a private hospital"
+TM-10,,ta_mixed,revenue,High,W04,,,,TWIST: community certificate needed before a college admission last date
+TM-11,,ta_mixed,revenue,Normal,W19,,,,"TWIST: patta name change, very polite and very long"
+TM-12,,ta_mixed,water_supply,Normal,W15,,,,TWIST: asking the status of a new connection application
+TM-13,,ta_mixed,roads,Normal,W15,,,,"TWIST: speed-breaker request on a busy street (no school, no children mentioned)"
+TM-14,,ta_mixed,police,Normal,W08,,,,"TWIST: youngsters racing bikes at night, asking for a patrol"
+TM-15,,ta_mixed,sanitation,Normal,W02,,,,TWIST: public toilet cleaning request
+TM-16,,ta_mixed,electricity,Normal,W06,,,,"TWIST: a figurative complaint about a high bill, like ""current bill பார்த்து shock ஆயிட்டேன்"" (a trap: not a real shock)"
+TM-17,,ta_mixed,health,Normal,W10,,,,TWIST: mosquito spray request
+TM-18,,ta_mixed,water_supply,High,W16,,,,TWIST: TWO problems: no water for three days AND a street light out; water is the main ask
+TM-19,,ta_mixed,electricity,Critical,W09,,,,"TWIST: a current wire lying on the road after a storm, one terse line"
+TM-20,,ta_mixed,electricity,High,W01,TM-05,,,"TWIST: DUPLICATE of TM-05 (same ward, same power cuts), a different resident, dup_of = TM-05"

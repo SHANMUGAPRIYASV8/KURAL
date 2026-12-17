@@ -1,3 +1,4 @@
+from pathlib import Path
 import kural.config  # noqa: F401  sets HF_HOME before any model import
 import pytest
 
@@ -84,3 +85,9 @@ def test_tanglish_detected_beyond_tiny_list():
 
 def test_english_with_kinship_word_stays_english():
     assert detect_language("My amma is sick and the water is not coming for 3 days") == "en"
+
+
+def test_prefilled_sheet_rows_without_text_are_skipped(tmp_path):
+    # The prefilled sheet has 80 rows with labels but empty text until writers fill them.
+    n = convert(Path(__file__).resolve().parent.parent / "data/test_sheet_prefilled.csv", tmp_path / "o.jsonl")
+    assert n == 0

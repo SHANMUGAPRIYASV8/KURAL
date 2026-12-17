@@ -15,11 +15,15 @@ HOW_WRITTEN = {"human": "handwritten", "ai_edited": "ai_edited", "ai": "ai_draft
 
 def convert(csv_path, out_path) -> int:
     records = []
+    skipped = []
     # utf-8-sig also strips the invisible BOM that Excel's "CSV UTF-8" export adds.
     with open(csv_path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             if row["id"].startswith("EXAMPLE"):
                 continue  # template examples are not real test data
+            if not (row.get("text") or "").strip():
+                skipped.append(row["id"])  # a prefilled row nobody has written yet
+                continue
             how = (row.get("how_written") or "").strip().lower()
             if how not in HOW_WRITTEN:
                 raise ValueError(f"{row['id']}: how_written must be human, ai_edited or ai, got {how!r}")
@@ -33,6 +37,8 @@ def convert(csv_path, out_path) -> int:
                 dup_of=row["dup_of"].strip() or None,
                 source=HOW_WRITTEN[how],
             ))
+    if skipped:
+        print(f"skipped {len(skipped)} rows with no text yet: {', '.join(skipped)}")
     save_jsonl(records, out_path)  # validates labels
     return len(records)
 
