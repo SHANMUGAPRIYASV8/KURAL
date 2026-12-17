@@ -21,6 +21,7 @@ from kural.clean import detect_language, mask_pii
 from kural.config import CACHE_DIR, DATA_DIR, DEPARTMENTS, E5_MODEL, REPO_ROOT, URGENCY
 from kural.duplicates import DUP_MODES, DuplicateFinder
 from kural.models import E5Rules
+from kural.multi_issue import fragment_predictions, two_problem_departments
 from kural.schema import Petition, load_jsonl
 from kural import summary as summary_module
 from kural.summary import summarise
@@ -30,6 +31,9 @@ from kural.summary import summarise
 # The tuned pair comes from scripts/tune_needs_human.py (see needs_human_thresholds below).
 CONF_THRESHOLD = 0.5  # below this top-department probability, a clerk should check
 TOP2_THRESHOLD = 0.3  # second department at or above this probability: likely two problems
+# ASSUMPTION: 0.6 is a first guess for the per-fragment probability (multi_issue.py), used ONLY
+# when no results/needs_human_*.json holds a tuned "p_sent".
+P_SENT = 0.6
 
 # Duplicate search mode and threshold used only when no results/e5_val_*.json has them.
 # ASSUMPTION: same ward + language centering (D20) with a centered-cosine threshold of 0.30,
@@ -101,6 +105,20 @@ def needs_human_thresholds() -> tuple[float, float]:
     return CONF_THRESHOLD, TOP2_THRESHOLD
 
 
+def two_problem_config_from_results() -> tuple[float, bool]:
+    """(p_sent, split_clauses) from "chosen" in the newest results/needs_human_*.json that has
+    p_sent, else (the ASSUMPTION constant P_SENT, False)."""
+    for path in sorted(RESULTS_DIR.glob("needs_human_*.json"), reverse=True):
+        try:
+            chosen = json.loads(path.read_text(encoding="utf-8"))["chosen"]
+            value = chosen["p_sent"]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if isinstance(value, (int, float)):
+            return float(value), bool(chosen.get("split_clauses", False))
+    return P_SENT, False
+
+
 def dup_threshold_from_results() -> float:
     return dup_config_from_results()[1]
 
@@ -116,6 +134,7 @@ class Kural:
         self.overrides_file = Path(overrides_file)
         self._lock = threading.Lock()  # the API may call from several threads
         self.conf_threshold, self.top2_threshold = needs_human_thresholds()
+        self.p_sent, self.split_clauses = two_problem_config_from_results()
 
         # Summary model (D21): on by default when mlx-lm and the cached weights are there;
         # KURAL_SUMMARY_MODEL=off turns it off. Warm it up now so the first petition is fast.
@@ -201,6 +220,16 @@ class Kural:
             top2 = [{"department": d, "prob": round(p, 4)} for d, p in ranked[:2]]
             confidence = ranked[0][1]
             needs_human, why = self._needs_human(confidence, ranked)
+            # Two-problem check (multi_issue.py): fragments of the text pointing to two
+            # departments. It overrides a plain low-confidence reason because it is more useful
+            # to the clerk, and it lists both departments in dept_top2.
+            two = two_problem_departments(pred["department"], fragment_predictions(self.setup, masked, self.split_clauses),
+                                          self.p_sent)
+            if two:
+                dept_a, dept_b, prob_b = two
+                needs_human, why = True, f"May contain two problems: {dept_a} and {dept_b}"
+                top2 = [{"department": dept_a, "prob": round(pred["dept_proba"][dept_a], 4)},
+                        {"department": dept_b, "prob": round(prob_b, 4)}]
 
             summary, method = summarise(masked, language, pred["department"], pred["urgency"],
                                         pred["urgency_reason"])

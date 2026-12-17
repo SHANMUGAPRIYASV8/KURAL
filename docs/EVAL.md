@@ -33,6 +33,7 @@ e5 duplicate modes (pooled over 5 folds): all wards raw F1 0.38 (cross recall 0.
 Summary model (D21, M3 Pro, 40 dev petitions): gemma-3-4b-it-4bit median 0.63 s, p95 0.75 s (`results/summary_bench_gemma-3-4b-it-4bit_*.json`, re-run 17 Dec); Qwen2.5-1.5B 0.35 / 0.51 s (its file was deleted by mistake).
 End-to-end `Kural.process()` latency (M3 Pro, 40 dev petitions, warm): summary on median 638 ms, p95 760 ms; summary off 12.9 / 16.5 ms (`results/latency_e2e_*.json`). The demo Air M5 is not measured yet (T9).
 needs_human (D23, val n=84): 22.6% sent to a clerk; accuracy on the rest 0.89; 11/18 wrong routings caught (`results/needs_human_*.json`).
+Two-problem detection (D25): 8/15 generated two-problem petitions flagged, 0/385 single-problem falsely flagged (classifier trained on train split; train-side texts in-sample); val share sent to a clerk 25.0%; +11 ms per petition.
 
 ## Results (fill only from `eval` runs; record date, commit and seed)
 ### Ablation (deck slide 8)
