@@ -1,0 +1,34 @@
+[project]
+name = "kural"
+version = "0.1.0"
+description = "Kural: offline petition triage engine (Team STARK, HackNorth 2026, problem 1.3)"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "sentence-transformers",
+    "scikit-learn",
+    "faiss-cpu",
+    "fastapi",
+    "uvicorn",
+    "streamlit",
+    "pandas",
+    "numpy",
+]
+
+[project.optional-dependencies]
+# Local summary model (D13). mlx-lm runs on Apple Silicon only, so it is not required.
+summary = ["mlx-lm"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kural"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: loads a real model (downloads it the first time); skip with -m 'not slow'"]
