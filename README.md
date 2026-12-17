@@ -37,7 +37,7 @@ Model files are cached in `.cache/huggingface` (and `.cache/easyocr` for the OCR
 ## Run
 ```
 uv run python -m kural.generate --seed 42 --n 400 --out data/generated/petitions.jsonl   # synthetic training data
-uv run python -m kural.eval --setup e5 --split val                                         # setups: tfidf, minilm, e5, e5_rules
+uv run python -m kural.eval --setup e5 --split val                                         # setups: tfidf, minilm, e5, e5_rules, translate (Gemma)
 uv run streamlit run src/kural/dashboard.py                                                # clerk dashboard
 uv run uvicorn kural.api:app --host 127.0.0.1 --port 8765                                  # local API: POST /triage, GET /queue, POST /override
 ```
