@@ -6,7 +6,24 @@ Team STARK · HackNorth Polar Edition 2026 · Problem 1.3 Petition Triage Engine
 > **Status (17 Dec, checkpoint):** work in progress. The pipeline, API, clerk dashboard, urgency rules and evaluation harness run. All numbers so far are development numbers on synthetic data, not results; final results on our human-written test set go in `docs/EVAL.md`. Telugu is not claimed yet (see `docs/DECISIONS.md` D10).
 
 ## How it works
-`petition text` → clean (Unicode normalise, mask phone / Aadhaar numbers, detect language) → embed (multilingual-e5-base) → classify department and urgency (logistic regression) → urgency rules, which can only raise the level and give the reason (`docs/URGENCY.md`) → duplicate search (FAISS cosine over past petitions) → one-line summary → JSON → clerk dashboard (queue sorted by urgency, confirm / override, every override logged).
+```mermaid
+flowchart LR
+    A[Petition text<br/>en / ta / hi / mixed] --> B[Clean<br/>mask phone + Aadhaar<br/>detect language]
+    B --> C[Embed<br/>multilingual-e5-base]
+    C --> D[Classify<br/>logistic regression<br/>department + urgency]
+    D --> E[Urgency rules<br/>can only RAISE<br/>+ one-line reason]
+    C --> F[Duplicate search<br/>remove language direction<br/>same ward + department<br/>FAISS cosine]
+    B --> G[Summary<br/>Gemma 3 4B on-device<br/>template fallback]
+    E --> H[JSON result]
+    F --> H
+    G --> H
+    H --> I[Clerk dashboard<br/>queue by urgency<br/>confirm / override<br/>override log]
+```
+Everything runs on the laptop: no petition text leaves it (D5). Masking happens first, so nothing unmasked is stored or embedded.
+- **Department and urgency:** e5 sentence embeddings + logistic regression, trained on synthetic petitions in seconds (D3).
+- **Urgency rules** (`docs/URGENCY.md`): 21 keyword rules in 4 languages that can only raise the model's level, never lower it, because a missed emergency costs more than a false alarm (D4). Each gives the reason shown to the clerk.
+- **Duplicates:** e5 vectors carry a strong "which language is this" signal, so a Tamil and an English description of the same problem look less alike than two unrelated English ones. We subtract each language's average vector, then search the same ward and department (D20).
+- **Needs human:** low department confidence, or two likely departments (a petition with two problems), sends the petition to a clerk with the top-2 shown.
 
 ## Setup
 ```
@@ -24,6 +41,17 @@ uv run python -m kural.eval --setup e5 --split val                              
 uv run streamlit run src/kural/dashboard.py                                                # clerk dashboard
 uv run uvicorn kural.api:app --host 127.0.0.1 --port 8765                                  # local API: POST /triage, GET /queue, POST /override
 ```
+
+## Run on a fresh Mac (the demo laptop)
+Tested on Apple Silicon. Do this once, while online; afterwards the demo runs with Wi-Fi off.
+```
+brew install uv                                   # the Python tool we use (skip if installed)
+git clone https://github.com/SHANMUGAPRIYASV8/KURAL.git && cd KURAL
+uv sync --extra summary                           # Python 3.11 + libraries, inside the project
+uv run python scripts/prefetch_models.py          # ~4.7 GB of models into KURAL/.cache/
+uv run pytest -m "not slow" -q                    # quick check: everything should pass
+```
+Then turn Wi-Fi OFF and run `uv run streamlit run src/kural/dashboard.py`. Click "Load 10 sample petitions", triage one petition by hand, and check the latency shown. Faster alternative to the download: copy the `.cache` folder from the build Mac (AirDrop or USB) into the cloned `KURAL` folder.
 
 ## Data and honesty
 - Training data is synthetic, from a seeded generator (`src/kural/generate.py`). No real citizen data is used anywhere (event rule).
