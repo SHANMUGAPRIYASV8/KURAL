@@ -1,0 +1,42 @@
+{"id": "mini-001", "text": "No water supply in our street for three days", "language": "en", "department": "water_supply", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-002", "text": "எங்கள் தெருவில் மூன்று நாட்களாக தண்ணீர் வரவில்லை", "language": "ta", "department": "water_supply", "urgency": "High", "ward": "W01", "dup_of": "mini-001", "source": "generated"}
+{"id": "mini-003", "text": "Engal theru la moonu naal ah thanni varala", "language": "tanglish", "department": "water_supply", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-004", "text": "Drinking water pipe is leaking near the school", "language": "en", "department": "water_supply", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-005", "text": "பள்ளி அருகில் குடிநீர் குழாய் உடைந்து தண்ணீர் வீணாகிறது", "language": "ta", "department": "water_supply", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-006", "text": "School pakkathula kudineer pipe udanju thanni veenaaguthu", "language": "tanglish", "department": "water_supply", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-007", "text": "Big pothole on the main road near the bus stop", "language": "en", "department": "roads", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-008", "text": "பேருந்து நிறுத்தம் அருகே சாலையில் பெரிய பள்ளம் உள்ளது", "language": "ta", "department": "roads", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-009", "text": "Bus stop pakkathula road la periya pallam irukku", "language": "tanglish", "department": "roads", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-010", "text": "Road is broken after the rain and bikes slip", "language": "en", "department": "roads", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-011", "text": "மழைக்குப் பிறகு சாலை உடைந்து வாகனங்கள் சறுக்குகின்றன", "language": "ta", "department": "roads", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-012", "text": "Mazhaikku apram road udanju bike ellam slip aaguthu", "language": "tanglish", "department": "roads", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-013", "text": "Street light is not working for a week", "language": "en", "department": "electricity", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-014", "text": "எங்கள் தெருவில் தெருவிளக்கு ஒரு வாரமாக எரியவில்லை", "language": "ta", "department": "electricity", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-015", "text": "Engal theru la street light oru vaaram ah illa", "language": "tanglish", "department": "electricity", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-016", "text": "Live wire hanging from the pole near the park", "language": "en", "department": "electricity", "urgency": "Critical", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-017", "text": "பூங்கா அருகே மின்கம்பத்தில் மின்கம்பி அறுந்து தொங்குகிறது", "language": "ta", "department": "electricity", "urgency": "Critical", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-018", "text": "Park pakkathula pole la live wire thongikittu irukku", "language": "tanglish", "department": "electricity", "urgency": "Critical", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-019", "text": "Garbage is not collected for five days", "language": "en", "department": "sanitation", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-020", "text": "ஐந்து நாட்களாக குப்பை அள்ளப்படவில்லை", "language": "ta", "department": "sanitation", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-021", "text": "Anju naal ah kuppai edukkala romba naatram", "language": "tanglish", "department": "sanitation", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-022", "text": "Sewage is overflowing on the street", "language": "en", "department": "sanitation", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-023", "text": "தெருவில் கழிவுநீர் நிரம்பி வழிகிறது", "language": "ta", "department": "sanitation", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-024", "text": "Theru la sewage nirambi vazhiyuthu", "language": "tanglish", "department": "sanitation", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-025", "text": "Mosquito fever cases rising in our ward", "language": "en", "department": "health", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-026", "text": "எங்கள் வார்டில் கொசுக் காய்ச்சல் அதிகமாக பரவுகிறது", "language": "ta", "department": "health", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-027", "text": "Engal ward la kosu kaichal romba athigam", "language": "tanglish", "department": "health", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-028", "text": "Ambulance did not come for the patient", "language": "en", "department": "health", "urgency": "Critical", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-029", "text": "நோயாளிக்கு ஆம்புலன்ஸ் வரவில்லை", "language": "ta", "department": "health", "urgency": "Critical", "ward": "W01", "dup_of": "mini-028", "source": "generated"}
+{"id": "mini-030", "text": "Patient ku ambulance varala seekiram pannunga", "language": "tanglish", "department": "health", "urgency": "Critical", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-031", "text": "Drunk men fight every night near the shop", "language": "en", "department": "police", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-032", "text": "கடை அருகே இரவில் குடிகாரர்கள் சண்டை போடுகிறார்கள்", "language": "ta", "department": "police", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-033", "text": "Kadai pakkathula iravu la kudikaaranga sandai podraanga", "language": "tanglish", "department": "police", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-034", "text": "Chain snatching happened on our street", "language": "en", "department": "police", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-035", "text": "எங்கள் தெருவில் சங்கிலி பறிப்பு நடந்தது", "language": "ta", "department": "police", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-036", "text": "Engal theru la chain pari nadanthuchu", "language": "tanglish", "department": "police", "urgency": "High", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-037", "text": "Need patta transfer for our land", "language": "en", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-038", "text": "எங்கள் நிலத்திற்கு பட்டா மாற்றம் வேண்டும்", "language": "ta", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-039", "text": "Engal nilathukku patta maatram vendum", "language": "tanglish", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-040", "text": "Land tax receipt was not issued", "language": "en", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-041", "text": "நில வரி ரசீது கொடுக்கவில்லை", "language": "ta", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
+{"id": "mini-042", "text": "Nila vari receipt kudukkala", "language": "tanglish", "department": "revenue", "urgency": "Normal", "ward": "W01", "dup_of": null, "source": "generated"}
