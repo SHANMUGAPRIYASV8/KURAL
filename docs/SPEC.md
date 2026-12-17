@@ -1,7 +1,5 @@
 # SPEC: what we are building
 > **What:** the agreed scope of Kural: components, input/output contract, label sets, and MVP vs stretch. Items marked OPEN still need a decision; log each one in `docs/DECISIONS.md` once settled.
-> **Read when:** before building or changing any component, and when unsure whether something is in scope.
-> **Cap:** 180 lines · **Changes:** only after the planner and the user agree; record each in `docs/DECISIONS.md`.
 
 ## Promised in the submitted deck (`../Kural_HackNorth_1.3.pdf`)
 These are commitments the judges have seen. Each one must exist at the end, or be shown honestly as not done.
@@ -56,7 +54,7 @@ Files: `data/generated/petitions.jsonl` (generator, seeded), `data/test_handwrit
 ## Stretch (only after MVP step 6 is safe)
 Chosen (D19): photo/scan input via offline OCR, Tamil + English, printed text only, after MVP step 4, 2-hour cap. Not doing: ward map, voice input, status updates.
 
-## OPEN questions (the user or planner must settle these before building)
+## Open questions (all settled; see `docs/DECISIONS.md`)
 - SETTLED-1 (D11): checkpoint 17 Dec 18:00 IST, final 18 Dec 12:00 IST.
 - SETTLED-2 (D13): summaries via `mlx-lm` in the venv with a small model; template fallback.
 - SETTLED-3 (D10, D22): teammates write the 80 core test petitions (EN, TA, HI, TA-mixed, 20 each), plus Telugu if they can.

@@ -1,7 +1,5 @@
 # EVAL: how we measure, and the results
 > **What:** metric definitions, test-set rules and the results tables. This is the ONLY place measured numbers come from; the README, deck and one-page summary copy from here.
-> **Read when:** building data, models or the eval harness, and before writing any number anywhere.
-> **Cap:** 150 lines. Keep only the latest run per row; older runs go to `docs/archive/EVAL-runs.md`.
 
 ## Data splits
 - **Train/validation:** generator output only (seeded; note the seed here). Validation is used for thresholds (confidence, duplicate similarity).

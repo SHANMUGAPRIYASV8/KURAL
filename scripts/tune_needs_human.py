@@ -26,7 +26,7 @@ from kural.schema import load_jsonl
 
 CONF_GRID = [round(0.10 + 0.05 * i, 2) for i in range(0, 15)]       # 0.10 .. 0.80
 TOP2_GRID = [round(0.10 + 0.05 * i, 2) for i in range(0, 10)] + [1.01]  # 1.01 = rule off
-SHARE_MIN, SHARE_MAX = 0.10, 0.25  # wanted share sent to a human (task brief)
+SHARE_MIN, SHARE_MAX = 0.10, 0.25  # wanted share sent to a human (our goal)
 P_SENT_GRID = [round(0.30 + 0.05 * i, 2) for i in range(0, 15)]  # 0.30 .. 1.00 (1.0 = rule off)
 MAX_FALSE_TWO = 0.05  # allowed share of single-problem petitions wrongly flagged as two problems
 

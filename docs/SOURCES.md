@@ -1,7 +1,5 @@
 # SOURCES: cited facts, licences, AI tools
 > **What:** every outside fact we state (with its URL), every model, dataset and library we use (with its licence), and every AI assistant used. It feeds the required "tools, models, datasets, AI assistants" list.
-> **Read when:** writing any factual claim, adding a model or library, and preparing submission.
-> **Cap:** 120 lines · Add a row in the same commit that adds the dependency. A licence marked `TODO(verify)` must be checked on its model card before submission.
 
 ## Cited facts
 | Fact | Source | Checked |
@@ -35,6 +33,6 @@
 ## AI assistants used
 | Tool | Used for |
 |---|---|
-| Claude Code (Opus 5.5 planner; Sonnet and Haiku builders) | Problem choice, deck, doc system, code scaffolding, first drafts of templates. The team reviewed all of it. |
+| Claude Code (Anthropic; Opus, Sonnet and Haiku models) | Problem choice, deck, project docs, code scaffolding, first drafts of templates. The team reviewed all of it. |
 | ChatGPT / Gemini (teammates' choice, per `docs/TEST_PROMPTS.md`) | Drafting test petitions; only rows marked `ai` or `ai_edited` |
 | Google Translate | Hindi test rows when no Hindi speaker wrote them (D26) |

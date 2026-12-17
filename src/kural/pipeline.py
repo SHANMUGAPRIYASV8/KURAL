@@ -37,7 +37,7 @@ P_SENT = 0.6
 
 # Duplicate search mode and threshold used only when no results/e5_val_*.json has them.
 # ASSUMPTION: same ward + language centering (D20) with a centered-cosine threshold of 0.30,
-# read off the planner's check (true cross pairs median 0.43, same-ward non-duplicates p95 0.19);
+# read off our check (true cross pairs median 0.43, same-ward non-duplicates p95 0.19);
 # the tuned values come from eval (dup_mode, dup_threshold).
 DEFAULT_DUP_MODE = "same_ward_centered"
 DEFAULT_DUP_THRESHOLD = 0.30

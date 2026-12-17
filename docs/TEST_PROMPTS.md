@@ -1,7 +1,5 @@
 # TEST_PROMPTS: prompts for writing the 80 test petitions
 > **What:** the guide and four copy-paste prompts (English, Tamil, Hindi, Tamil mixed with English) teammates use to write the 80-petition test set, with the rules for checking and recording how each petition was made.
-> **Read when:** writing or checking test petitions, or writing any claim about how the test set was made.
-> **Cap:** 320 lines.
 
 ## Read this first (for the writers, 5 minutes)
 **"Hand-written" here means typed on a computer or phone by a teammate, NOT on paper and NOT by an AI.** Petitions written by a person are what make our accuracy believable (deck promise, D6).
@@ -269,7 +267,7 @@ id | text | language | department | urgency | ward | dup_of | writer_initials | 
 Finally, re-read your 20 petitions: if any two have the same structure or opening, or any reads like a template, rewrite it and show the corrected table only once, at the end.
 ```
 
-## For the planner (not for writers)
+## For the team importing the rows (not for writers)
 - Coverage per language: 20 rows, all 7 departments, about 5 Critical / 7–8 High / 7–8 Normal. Traps: figurative "shock", past or fixed danger, "school/children" with no danger, a debatable department (HI-07).
 - Cross-language duplicates: S1, S2, S3 are each written in all 4 languages. After import, set `dup_of` for the ta/hi/ta_mixed S-rows to the EN row (EN-01, EN-02, EN-03): 9 cross-language pairs, plus 4 same-language pairs (EN-20, TA-20, HI-20, TM-20).
 - Report accuracy for all rows AND for `how_written = human` rows only.

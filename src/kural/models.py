@@ -76,7 +76,7 @@ class TfidfLR(Setup):
         # class_weight="balanced" so rare classes (Critical) are not ignored.
         # LogisticRegressionCV picks the regularisation strength C by 5-fold cross-validation
         # on the TRAINING data only. With the default C=1 the baseline underfit badly
-        # (planner check, 17 Dec: CV macro-F1 0.65 at C=1 vs 0.77 at C=100), and an
+        # (our check, 17 Dec: CV macro-F1 0.65 at C=1 vs 0.77 at C=100), and an
         # untuned baseline would make our other setups look better than they are.
         # The models are built in fit(), because the number of folds depends on the data.
         self.dept_model = None

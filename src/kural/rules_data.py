@@ -364,7 +364,7 @@ EN_NOT_DURATION_BEFORE = ["within", "in", "after", "next", "than"]
 # ---------------------------------------------------------------------------------------
 M2_SUFFIX = " (vulnerable person affected)"
 # ASSUMPTION: URGENCY.md gives no reason text for M2 on its own (no other rule fired), so this
-# wording is ours. The planner may change it.
+# wording is ours.
 M2_ALONE_REASON = "Vulnerable person affected: treated as High"
 
 M2_CUES = {
@@ -377,7 +377,7 @@ M2_CUES = {
            # ADDED: other common forms of "child"
            "बच्चों", "बच्ची"],
     "tanglish": ["kozhandhai/kulanthai/kuzhandhai*", "pasanga",
-                 "paiyan*", "ponnu*",  # planner's addition; may also mean an adult child
+                 "paiyan*", "ponnu*",  # our addition; may also mean an adult child
                  "school", "vayasaanavanga", "vayasaana", "paati", "thatha", "pregnant",
                  "karbini", "maatru thiranali", "patient", "hospital", "aaspathri"],
 }

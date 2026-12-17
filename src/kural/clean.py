@@ -15,7 +15,7 @@ AADHAAR_RE = re.compile(r"(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)")
 
 # Words that are common in Tamil typed in English letters.
 # Words that are common in Tamil typed in English letters. One hit is enough, because these
-# words almost never appear in English text. ASSUMPTION: list written by the planner from common
+# words almost never appear in English text. ASSUMPTION: list written by us from common
 # usage and docs/URGENCY.md; TODO(verify): a native speaker should add missing everyday words.
 TANGLISH_WORDS = {
     # everyday words and verb forms

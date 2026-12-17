@@ -55,7 +55,7 @@ GUIDE = [
      "revenue", "Critical", ["U9", "M2"]),
     (21, "Naalu naala thanni varala, lorry um varala.",
      "water_supply", "High", ["U10", "M1"]),
-    # #22: URGENCY.md lists only U16, but "en paiyan" (my son) is the child cue the planner
+    # #22: URGENCY.md lists only U16, but "en paiyan" (my son) is the child cue we
     # added to the M2 list ("paiyan/ponnu", section 5 note), so M2 fires too.
     (22, "Theru naai en paiyana kadichiduchu, innum niraya naai suthudhu.",
      "health", "High", ["U16", "M2"]),

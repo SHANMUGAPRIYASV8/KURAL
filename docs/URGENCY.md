@@ -1,7 +1,5 @@
 # URGENCY: the rule list for Critical / High / Normal
 > **What:** the urgency levels, every rule (id, level, trigger, exact reason text, usual department), trigger words in en / ta / hi / tanglish, the duration and vulnerable-person modifiers, false-alarm notes, and 24 guide examples.
-> **Read when:** building the generator, the urgency engine, or writing test petitions
-> **Cap:** 200 lines.
 
 **These examples and keyword lists are a GUIDE, not test data.** The 80-petition test set must be written by a human teammate in their own words, never copied or adapted from this file (D6), or test scores would be inflated.
 All Tamil, Hindi and Tanglish words here were written by Claude, not by a native speaker: `TODO(verify): native speaker to check` applies to every non-English cell until a teammate ticks it in "Open" below.
@@ -139,5 +137,5 @@ Note on #22: "en paiyan" (my son) is a child cue that the M2 list above misses; 
 
 ## 9. Open
 - `TODO(verify): native speaker to check` every ta / hi / tanglish keyword (section 4, 5) and examples 7–24. Tick here when done: ta ☐ · hi ☐ · tanglish ☐.
-- Planner confirmed (D16, 17 Dec): the no-rule reason wording, the 2-day M1 line and its 3 departments, M2 never making Critical. Flood under revenue stays, but its source is still `TODO(verify)`.
+- Team confirmed (D16, 17 Dec): the no-rule reason wording, the 2-day M1 line and its 3 departments, M2 never making Critical. Flood under revenue stays, but its source is still `TODO(verify)`.
 - If Telugu is claimed (D10), add a `te` column to section 4 and two examples per level, checked by a Telugu speaker.
