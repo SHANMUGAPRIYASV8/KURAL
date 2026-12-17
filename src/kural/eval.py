@@ -139,17 +139,22 @@ def single_latency_ms(setup, texts: list[str], n: int = N_LATENCY, seed: int = S
             "n": len(times)}
 
 
-def evaluate_duplicates(setup, train: list[Petition], test: list[Petition],
-                        near_miss_pairs=None) -> dict:
-    """Embed both pools with the (already fitted) setup, tune the similarity threshold on the
-    train pool, and score the eval pool. Details are in kural.duplicates."""
-    train_vecs = setup.embed([r.text for r in train])
-    test_vecs = setup.embed([r.text for r in test])
-    return score_duplicates(train, train_vecs, test, test_vecs, near_miss_pairs)
+def evaluate_duplicates(setup, records: list[Petition], near_miss_pairs=None) -> dict:
+    """Embed ALL generated petitions with the (already fitted) setup and run the duplicate
+    evaluation: 5-fold cross-validation, folds made of whole incidents, in two modes (all wards,
+    same ward only). The threshold is tuned on 4 folds and scored on the 5th. Details and
+    definitions are in kural.duplicates (cross_validate). This does not depend on the
+    train/validation split: the department and urgency scores keep their own split."""
+    vectors = setup.embed([r.text for r in records])
+    return score_duplicates(records, vectors, near_miss_pairs)
 
 
-def evaluate(setup, train: list[Petition], test: list[Petition], near_miss_pairs=None) -> dict:
-    """Fit on train, predict test, return every metric as a plain dict."""
+def evaluate(setup, train: list[Petition], test: list[Petition], near_miss_pairs=None,
+             dup_records=None) -> dict:
+    """Fit on train, predict test, return every metric as a plain dict.
+
+    dup_records: the petitions for the duplicate evaluation (all generated petitions). Default:
+    train + test, which is right for the val split."""
     setup.fit([r.text for r in train], [r.department for r in train], [r.urgency for r in train])
 
     texts = [r.text for r in test]
@@ -196,7 +201,8 @@ def evaluate(setup, train: list[Petition], test: list[Petition], near_miss_pairs
     wrong.sort(key=lambda w: w["confidence"])
 
     m = confusion(true_d, pred_d)
-    dup = evaluate_duplicates(setup, train, test, near_miss_pairs)
+    dup = evaluate_duplicates(setup, dup_records if dup_records is not None else train + test,
+                              near_miss_pairs)
     return {
         "n_train": len(train),
         "n_eval": len(test),
@@ -262,6 +268,32 @@ def fmt(x) -> str:
     return "n/a" if x is None else f"{x:.3f}"
 
 
+def print_duplicates(m) -> None:
+    """The duplicate block: per-fold thresholds, then mean and pooled numbers, for both modes."""
+    print(f"\nDuplicate finder ({m['dup_eval']}: the threshold is tuned on 4 folds, scored on the 5th; "
+          f"every held-out petition is a query against all petitions)")
+    print(f"  threshold tuned on all petitions (the value the live pipeline loads): "
+          f"all wards {fmt(m['dup_threshold'])}, same ward only {fmt(m['dup_threshold_same_ward'])}")
+    labels = {"all_wards": "ALL WARDS (same ward listed first)",
+              "same_ward_only": "SAME WARD ONLY (hard filter)"}
+    for mode, r in m["dup_modes"].items():
+        p, mean = r["pooled"], r["mean"]
+        print(f"  [{labels[mode]}]")
+        print("    fold  threshold  pairs(cross/same)  P      R      F1     TP  FP  FN  near-miss false")
+        for f in r["folds"]:
+            print(f"    {f['fold']}     {f['threshold']:.2f}       {f['n_pairs']:2d} ({f['n_cross']}/{f['n_same']})"
+                  f"          {f['precision']:.3f}  {f['recall']:.3f}  {f['f1']:.3f}  "
+                  f"{f['tp']:2d}  {f['fp']:2d}  {f['fn']:2d}  {f['near_miss_false_matches']} of {f['n_near_miss']}")
+        print(f"    mean over folds: P {mean['precision']:.3f}  R {mean['recall']:.3f}  "
+              f"F1 {mean['f1']:.3f}  (mean threshold {mean['threshold']:.2f})")
+        print(f"    pooled counts:   P {p['precision']:.3f}  R {p['recall']:.3f}  F1 {p['f1']:.3f}  "
+              f"(TP {p['tp']}, FP {p['fp']}, FN {p['fn']})")
+        print(f"    recall cross-language {fmt(p['recall_cross'])} (of {p['n_cross']})  "
+              f"same-language {fmt(p['recall_same'])} (of {p['n_same']})")
+        print(f"    near-miss pairs wrongly returned: {p['near_miss_false_matches']} of "
+              f"{p['n_near_miss']} (held-out folds, pooled)")
+
+
 def print_report(setup_name, split, m) -> None:
     print(f"setup={setup_name} split={split} n_train={m['n_train']} n_eval={m['n_eval']}")
     print(f"Dept macro-F1 overall: {fmt(m['dept_macro_f1'])}")
@@ -276,21 +308,7 @@ def print_report(setup_name, split, m) -> None:
     for w in m["lowest_confidence_wrong"]:
         print(f"  {w['id']} [{w['style']}] true={w['true']} pred={w['predicted']} "
               f"conf={w['confidence']:.2f} | {w['text']}")
-    print("\nDuplicate finder (threshold tuned on the train pool, scored on the eval pool):")
-    print(f"  threshold {fmt(m['dup_threshold'])}  (train-pool F1 at it: {fmt(m['dup_train_f1'])})")
-    print(f"  eval pool: {m['n_dup_pairs']} planted pairs "
-          f"({m['n_dup_cross']} cross-language, {m['n_dup_same']} same-language)")
-    print(f"  Dup precision {fmt(m['dup_precision'])}  recall {fmt(m['dup_recall'])}  "
-          f"F1 {fmt(m['dup_f1'])}  (TP {m['dup_tp']}, FP {m['dup_fp']}, FN {m['dup_fn']})")
-    print(f"  recall cross-language {fmt(m['dup_recall_cross'])}  "
-          f"same-language {fmt(m['dup_recall_same'])}")
-    nm = m["near_miss_false_matches"]
-    print(f"  near-miss pairs wrongly returned: "
-          f"{'n/a' if nm is None else nm} of {m['n_near_miss_in_pool']} in the eval pool")
-    print(f"  same threshold on the train pool (tuned there): precision {fmt(m['dup_train_precision'])}"
-          f"  recall {fmt(m['dup_train_recall'])}  F1 {fmt(m['dup_train_f1'])}; near-miss pairs "
-          f"wrongly returned: {m['near_miss_false_matches_train']} of "
-          f"{m['n_near_miss_in_train_pool']}")
+    print_duplicates(m)
     print(f"\nEmbedding device: {m['embedding_device'] or 'none (TF-IDF, scikit-learn on CPU)'}")
     print(f"Predict latency, batch time / n (a mean): "
           f"{m['predict_ms_per_petition_batch_mean']:.2f} ms per petition")
@@ -323,11 +341,12 @@ def main(argv=None) -> int:
     # Near-miss pairs sit next to the generated file; the handwritten test set has none.
     near_file = Path(args.train).parent / "near_miss_pairs.txt"
     near_pairs = None
-    if args.split == "val" and near_file.exists():
+    if near_file.exists():
         near_pairs = [tuple(line.split()) for line in near_file.read_text().splitlines()
                       if line.strip()]
 
-    metrics = evaluate(SETUPS[args.setup](), train, evalset, near_pairs)
+    # The duplicate evaluation always uses ALL generated petitions (it has its own 5 folds).
+    metrics = evaluate(SETUPS[args.setup](), train, evalset, near_pairs, dup_records=records)
     print_report(args.setup, args.split, metrics)
     path = write_results(metrics, args.setup, args.split, args.train, SEED, args.out_dir)
     print(f"\nWrote {path}")

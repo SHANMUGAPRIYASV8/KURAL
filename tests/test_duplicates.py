@@ -3,8 +3,9 @@
 import numpy as np
 import pytest
 
-from kural.duplicates import (DuplicateFinder, count_pairs, evaluate_duplicates, planted_pairs,
-                              returned_pairs)
+from kural.duplicates import (DuplicateFinder, assign_folds, count_pairs, cross_validate,
+                              evaluate_duplicates, pairs_at, planted_pairs, ranked_hits,
+                              returned_pairs, tune_threshold)
 from kural.schema import Petition
 
 
@@ -125,46 +126,116 @@ def pair_in_plane(k, c, dim):
     return a, b
 
 
-def toy_pool(spec):
-    """spec: list of (name, cosine, language_of_second, planted). Returns records and vectors."""
-    records, vecs = [], []
-    for k, (name, c, lang2, planted) in enumerate(spec):
-        a, b = pair_in_plane(k, c, 2 * len(spec))
-        records += [rec(f"{name}1", language="en"),
-                    rec(f"{name}2", language=lang2, dup_of=f"{name}1" if planted else None)]
+def test_same_ward_only_is_a_hard_filter():
+    records = [rec("other_ward", ward="W02"), rec("same_ward", ward="W01")]
+    f = finder_with([vec_with_cosine(0.99), vec_with_cosine(0.90)], records, 0.5)
+    assert [h["id"] for h in f.find(QUERY, "W01")] == ["same_ward", "other_ward"]
+    f.same_ward_only = True
+    assert [h["id"] for h in f.find(QUERY, "W01")] == ["same_ward"]
+    assert [h["id"] for h in f.find(QUERY, "W03")] == []
+    assert DuplicateFinder(0.5, same_ward_only=True).same_ward_only is True
+
+
+def test_ranked_hits_cut_at_a_threshold_equals_find():
+    """The sweep cuts a ranked list instead of searching again; it must give what find() gives."""
+    rng = np.random.default_rng(0)
+    v = rng.normal(size=(12, 6)).astype(np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    records = [rec(f"p{i}", ward=f"W0{i % 3}") for i in range(12)]
+    for same_ward in (False, True):
+        ranked = ranked_hits(records, v, records, v, same_ward, floor=-1.0)
+        for t in (-0.2, 0.0, 0.3):
+            f = DuplicateFinder(t, same_ward_only=same_ward)
+            f.index(records, v)
+            assert pairs_at(records, ranked, t) == returned_pairs(records, f, v)
+
+
+# ------------------------------------------------ 5-fold cross-validation by incident
+
+def toy_corpus(n_pairs=10, n_near=5, seed=0):
+    """n_pairs planted pairs (one ward each, 3 cross-language) and n_near near-miss pairs, each
+    living in its own plane so different pairs are orthogonal. Pair cosine: planted 0.95,
+    near-miss 0.80. Also returns the near-miss id pairs."""
+    dim = 2 * (n_pairs + n_near)
+    records, vecs, near = [], [], []
+    for k in range(n_pairs + n_near):
+        planted = k < n_pairs
+        c = 0.95 if planted else 0.80
+        a, b = pair_in_plane(k, c, dim)
+        lang2 = "ta" if planted and k < 3 else "en"
+        ward = f"W{k % 4 + 1:02d}"
+        records += [rec(f"p{k}a", ward=ward), rec(f"p{k}b", ward=ward, language=lang2,
+                                                  dup_of=f"p{k}a" if planted else None)]
         vecs += [a, b]
-    return records, np.array(vecs, dtype=np.float32)
+        if not planted:
+            near.append((f"p{k}a", f"p{k}b"))
+    return records, np.array(vecs, dtype=np.float32), near
 
 
-def test_evaluate_duplicates_toy_case():
-    # Train pool: planted pairs at 0.99 / 0.95 / 0.92 and one near-miss at 0.80, so every
-    # threshold from 0.81 to 0.92 gives F1 = 1; the tuner takes the middle of that plateau.
-    train, train_v = toy_pool([("a", 0.99, "en", True), ("b", 0.95, "ta", True),
-                               ("c", 0.92, "en", True), ("n", 0.80, "en", False)])
-    # Eval pool: A found (same-language), B found (cross-language), C missed (cross-language,
-    # cosine 0.5), N is a near-miss returned by mistake (cosine 0.97).
-    ev, ev_v = toy_pool([("a", 0.99, "en", True), ("b", 0.95, "ta", True),
-                         ("c", 0.50, "hi", True), ("n", 0.97, "en", False)])
-    m = evaluate_duplicates(train, train_v, ev, ev_v, near_miss_pairs=[("n1", "n2"), ("q", "r")])
-    assert 0.80 < m["dup_threshold"] <= 0.92
-    assert m["dup_train_f1"] == pytest.approx(1.0)
-    assert (m["dup_tp"], m["dup_fp"], m["dup_fn"]) == (2, 1, 1)
-    assert m["dup_precision"] == pytest.approx(2 / 3)
-    assert m["dup_recall"] == pytest.approx(2 / 3)
-    assert m["n_dup_pairs"] == 3 and m["n_dup_cross"] == 2 and m["n_dup_same"] == 1
-    assert m["dup_recall_cross"] == pytest.approx(0.5)
-    assert m["dup_recall_same"] == pytest.approx(1.0)
-    assert m["n_near_miss_in_pool"] == 1  # ("q", "r") is not in the pool and is ignored
-    assert m["near_miss_false_matches"] == 1
-    # The train pool at the same threshold: three planted pairs found, the near-miss at 0.80
-    # is below the threshold, so it is not returned.
-    assert m["dup_train_precision"] == pytest.approx(1.0)
-    assert m["dup_train_recall"] == pytest.approx(1.0)
+def test_folds_keep_planted_and_near_miss_pairs_together_and_are_reproducible():
+    records, _, near = toy_corpus()
+    folds = assign_folds(records, near)
+    assert set(folds) == {r.id for r in records} and set(folds.values()) == set(range(5))
+    for r in records:
+        if r.dup_of:
+            assert folds[r.id] == folds[r.dup_of]
+    for a, b in near:
+        assert folds[a] == folds[b]
+    sizes = sorted(sum(1 for f in folds.values() if f == i) for i in range(5))
+    assert sizes[-1] - sizes[0] <= 2  # similar folds
+    assert folds == assign_folds(records, near)
 
 
-def test_evaluate_duplicates_without_planted_pairs_gives_none():
-    ev, ev_v = toy_pool([("n", 0.97, "en", False)])
-    train, train_v = toy_pool([("a", 0.99, "en", True)])
-    m = evaluate_duplicates(train, train_v, ev, ev_v)
-    assert m["dup_f1"] is None and m["dup_recall_cross"] is None
-    assert m["near_miss_false_matches"] is None
+def test_cross_validate_toy_case():
+    records, vecs, near = toy_corpus()
+    r = cross_validate(records, vecs, near)
+    assert len(r["folds"]) == 5
+    # planted pairs at 0.95 are found, near-misses at 0.80 are not: a threshold in (0.80, 0.95]
+    assert all(0.80 < f["threshold"] <= 0.95 for f in r["folds"])
+    p = r["pooled"]
+    assert (p["tp"], p["fp"], p["fn"]) == (10, 0, 0)
+    assert p["precision"] == p["recall"] == p["f1"] == 1.0
+    assert p["n_cross"] == 3 and p["recall_cross"] == 1.0 and p["n_same"] == 7
+    assert p["n_near_miss"] == 5 and p["near_miss_false_matches"] == 0
+    assert r["mean"]["f1"] == pytest.approx(1.0)
+    assert sum(f["n_pairs"] for f in r["folds"]) == 10  # every planted pair held out exactly once
+
+
+def test_cross_validate_counts_a_missed_pair_and_a_false_near_miss():
+    records, vecs, near = toy_corpus()
+    # Make one planted pair far apart (cosine 0.5) and one near-miss as close as a duplicate.
+    vecs = vecs.copy()
+    a, b = pair_in_plane(0, 0.5, vecs.shape[1])
+    vecs[0], vecs[1] = a, b
+    a, b = pair_in_plane(10, 0.97, vecs.shape[1])
+    vecs[20], vecs[21] = a, b
+    p = cross_validate(records, vecs, near)["pooled"]
+    assert p["fn"] >= 1 and p["recall"] < 1.0
+    assert p["recall_cross"] is not None and p["recall_cross"] < 1.0  # pair 0 is cross-language
+    assert p["near_miss_false_matches"] >= 1
+
+
+def test_same_ward_only_ignores_look_alikes_in_other_wards():
+    # Two unrelated incidents in different wards with identical vectors: all-wards mode returns
+    # them as a (false) pair, same-ward-only mode cannot.
+    records = [rec("a1", ward="W01"), rec("a2", ward="W01", dup_of="a1"),
+               rec("b1", ward="W02"), rec("b2", ward="W03")]
+    v = np.array([[1, 0, 0], [0.95, 0.31225, 0], [0, 1, 0], [0, 1, 0]], dtype=np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    ranked_all = ranked_hits(records, v, records, v, False)
+    ranked_same = ranked_hits(records, v, records, v, True)
+    assert frozenset(("b1", "b2")) in pairs_at(records, ranked_all, 0.9)
+    assert frozenset(("b1", "b2")) not in pairs_at(records, ranked_same, 0.9)
+    assert frozenset(("a1", "a2")) in pairs_at(records, ranked_same, 0.9)
+    best, f1 = tune_threshold(records, v, same_ward_only=True)
+    assert f1 == 1.0
+
+
+def test_evaluate_duplicates_reports_both_modes_and_the_deployment_threshold():
+    records, vecs, near = toy_corpus()
+    m = evaluate_duplicates(records, vecs, near)
+    assert m["dup_eval"] == "5-fold by incident" and m["dup_folds"] == 5
+    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only"}
+    assert 0.80 < m["dup_threshold"] <= 0.95 and 0.80 < m["dup_threshold_same_ward"] <= 0.95
+    assert m["dup_f1"] == m["dup_modes"]["all_wards"]["pooled"]["f1"] == pytest.approx(1.0)
+    assert m["dup_recall_cross"] == 1.0 and m["near_miss_false_matches"] == 0

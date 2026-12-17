@@ -46,10 +46,14 @@ def test_metrics_end_to_end():
 def test_metrics_include_duplicates_and_single_petition_latency():
     train, val = split_val(load_jsonl(MINI))
     m = evaluate(TfidfLR(), train, val, near_miss_pairs=[])
-    for key in ["dup_threshold", "dup_precision", "dup_recall", "dup_f1", "dup_recall_cross",
-                "dup_recall_same", "near_miss_false_matches", "predict_ms_single_median",
+    for key in ["dup_eval", "dup_modes", "dup_threshold", "dup_threshold_same_ward", "dup_precision",
+                "dup_recall", "dup_f1", "dup_recall_cross", "dup_recall_same",
+                "near_miss_false_matches", "predict_ms_single_median",
                 "predict_ms_single_p95", "predict_ms_per_petition_batch_mean", "embedding_device"]:
         assert key in m
+    assert m["dup_eval"] == "5-fold by incident"
+    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only"}
+    assert len(m["dup_modes"]["all_wards"]["folds"]) == 5
     assert 0.3 <= m["dup_threshold"] <= 0.99
     assert m["predict_ms_single_p95"] >= m["predict_ms_single_median"] > 0
     assert m["near_miss_false_matches"] == 0

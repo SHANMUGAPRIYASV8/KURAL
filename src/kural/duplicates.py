@@ -3,6 +3,8 @@ plus the measurement of how well it finds the planted duplicate pairs.
 
 Vectors must be L2-normalised, so the inner product of two vectors is their cosine similarity.
 """
+import random
+
 import faiss
 import numpy as np
 
@@ -16,9 +18,13 @@ THRESHOLDS = [round(0.30 + 0.01 * i, 2) for i in range(70)]
 
 
 class DuplicateFinder:
-    def __init__(self, threshold: float, max_results: int = MAX_RESULTS):
+    def __init__(self, threshold: float, max_results: int = MAX_RESULTS,
+                 same_ward_only: bool = False):
         self.threshold = threshold  # a plain attribute: the tuning sweep changes it
         self.max_results = max_results
+        # True = hard filter: only petitions of the SAME ward can match. In a real office a
+        # repeat complaint is about the same place. False = all wards, same ward listed first.
+        self.same_ward_only = same_ward_only
         self.records = []
         self.index_ = None
 
@@ -32,8 +38,9 @@ class DuplicateFinder:
     def find(self, vector, ward, exclude_id=None) -> list[dict]:
         """Earlier petitions whose similarity is at least the threshold.
 
-        Same-ward matches come first, then other wards; inside each group the most similar
-        first; at most max_results. exclude_id leaves one petition out (the query itself).
+        Same-ward matches come first, then other wards (none, if same_ward_only); inside each
+        group the most similar first; at most max_results. exclude_id leaves one petition out
+        (the query itself).
         """
         if self.index_ is None or not self.records:
             return []
@@ -45,6 +52,8 @@ class DuplicateFinder:
             rec = self.records[i]
             if rec.id == exclude_id or sim < self.threshold:
                 continue
+            if self.same_ward_only and rec.ward != ward:
+                continue
             hits.append((rec.ward != ward, -float(sim), rec))  # False sorts before True
         hits.sort(key=lambda h: (h[0], h[1]))
         return [
@@ -55,6 +64,21 @@ class DuplicateFinder:
 
 
 # ---------------------------------------------------------------- measurement
+#
+# How we measure (docs/EVAL.md copies the numbers, never this text):
+#   * A "planted pair" is two petitions about the SAME incident (generate.py): they have
+#     dup_of set. Near-miss pairs are two petitions that look alike but are DIFFERENT incidents.
+#   * 5-fold cross-validation over ALL generated petitions, with folds made of whole incidents
+#     (see assign_folds), so the two halves of a planted pair are never split between a tuning
+#     fold and the held-out fold.
+#   * For each held-out fold: the threshold is tuned on the other 4 folds only; then every
+#     held-out petition is used as a query against ALL petitions of the file (as in an office
+#     that has seen every earlier petition), and the returned pairs are counted.
+#   * Run in two modes: all wards (same ward listed first) and same ward only.
+
+N_FOLDS = 5
+FOLD_SEED = 42
+
 
 def planted_pairs(records) -> set:
     """Unordered pairs {id, dup_of} where both petitions are in `records`."""
@@ -81,90 +105,192 @@ def count_pairs(returned: set, planted: set) -> dict:
     tp = len(returned & planted)
     fp = len(returned - planted)
     fn = len(planted - returned)
+    return {"tp": tp, "fp": fp, "fn": fn, **_prf(tp, fp, fn)}
+
+
+def _prf(tp, fp, fn) -> dict:
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * p * r / (p + r) if p + r else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "precision": p, "recall": r, "f1": f1}
+    return {"precision": p, "recall": r, "f1": f1}
 
 
-def tune_threshold(records, vectors, thresholds=THRESHOLDS):
+def ranked_hits(queries, query_vectors, pool, pool_vectors, same_ward_only=False,
+                floor=THRESHOLDS[0]):
+    """For each query, every petition of the pool with similarity >= floor, in exactly the order
+    DuplicateFinder.find would give them (same ward first, then most similar). The sweep over
+    thresholds then only has to cut this list, instead of searching again for every threshold."""
+    finder = DuplicateFinder(floor, max_results=len(pool), same_ward_only=same_ward_only)
+    finder.index(pool, pool_vectors)
+    return [[(h["id"], h["similarity"]) for h in finder.find(v, q.ward, exclude_id=q.id)]
+            for q, v in zip(queries, query_vectors)]
+
+
+def pairs_at(queries, ranked, threshold, max_results=MAX_RESULTS) -> set:
+    """The pairs find() would return at `threshold`: keep hits >= threshold, first max_results."""
+    pairs = set()
+    for q, hits in zip(queries, ranked):
+        kept = [hid for hid, sim in hits if sim >= threshold][:max_results]
+        pairs.update(frozenset((q.id, hid)) for hid in kept)
+    return pairs
+
+
+def tune_threshold(records, vectors, thresholds=THRESHOLDS, same_ward_only=False):
     """Sweep thresholds on one pool and return (best threshold, F1 at it).
 
-    When several thresholds tie for the best F1 (a plateau), take the middle one: it is
-    less likely to sit on the edge of the plateau than the first or the last."""
+    Every petition of the pool is a query against all the others in the pool. When several
+    thresholds tie for the best F1 (a plateau), take the middle one: it is less likely to sit
+    on the edge of the plateau than the first or the last."""
     planted = planted_pairs(records)
-    finder = DuplicateFinder(thresholds[0])
-    finder.index(records, vectors)
-    scores = []
-    for t in thresholds:
-        finder.threshold = t
-        scores.append(count_pairs(returned_pairs(records, finder, vectors), planted)["f1"])
+    ranked = ranked_hits(records, vectors, records, vectors, same_ward_only, floor=min(thresholds))
+    scores = [count_pairs(pairs_at(records, ranked, t), planted)["f1"] for t in thresholds]
     best = max(scores)
     tied = [t for t, s in zip(thresholds, scores) if s == best]
     return tied[len(tied) // 2], best
 
 
-def _recall_of(group: set, returned: set):
-    """Share of the planted pairs in `group` that were returned; None if the group is empty."""
-    return len(group & returned) / len(group) if group else None
+def assign_folds(records, near_miss_pairs=None, k=N_FOLDS, seed=FOLD_SEED) -> dict:
+    """Split the petitions into k folds, one whole incident group at a time. Returns {id: fold}.
 
+    A group is a planted duplicate pair (two petitions, one incident) or a near-miss pair, or a
+    single petition. Both halves of a planted pair stay together, so no fold is tuned on one
+    half and tested on the other. Near-miss pairs stay together too, so every near-miss pair can
+    be checked in the fold that holds it (they are different incidents; this only decides where
+    they are measured). Groups are dealt out, planted pairs first (cross-language before
+    same-language), always to the smallest fold, so each fold gets a similar mix."""
+    parent = {r.id: r.id for r in records}
 
-def score_pool(records, vectors, threshold, near_miss_pairs=None) -> dict:
-    """Score one pool (train or eval) at a fixed threshold. See evaluate_duplicates."""
-    finder = DuplicateFinder(threshold)
-    finder.index(records, vectors)
-    returned = returned_pairs(records, finder, vectors)
-    planted = planted_pairs(records)
-    counts = count_pairs(returned, planted)
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
 
     lang = {r.id: r.language for r in records}
-    cross = {p for p in planted if len({lang[i] for i in p}) == 2}
-    same = planted - cross
+    kind = {}  # root id -> "cross" | "same" | "near" | "single", set below
+    links = [(r.id, r.dup_of, "dup") for r in records if r.dup_of in parent]
+    links += [(a, b, "near") for a, b in (near_miss_pairs or []) if a in parent and b in parent]
+    for a, b, _ in links:
+        parent[root(a)] = root(b)
+    members = {}
+    for r in records:
+        members.setdefault(root(r.id), []).append(r.id)
+    for a, b, how in links:
+        if how == "dup":
+            kind[root(a)] = "cross" if lang[a] != lang[b] else "same"
+        else:
+            kind.setdefault(root(a), "near")
 
-    near = {frozenset(p) for p in (near_miss_pairs or []) if all(i in lang for i in p)}
-    return {
-        "precision": counts["precision"] if planted else None,
-        "recall": counts["recall"] if planted else None,
-        "f1": counts["f1"] if planted else None,
-        "tp": counts["tp"], "fp": counts["fp"], "fn": counts["fn"],
-        "recall_cross": _recall_of(cross, returned),
-        "recall_same": _recall_of(same, returned),
-        "n_pairs": len(planted), "n_cross": len(cross), "n_same": len(same),
-        "n_near_miss_in_pool": len(near),
-        "near_miss_false_matches": len(near & returned) if near_miss_pairs is not None else None,
-    }
+    rng = random.Random(seed)
+    sizes = [0] * k
+    fold_of = {}
+    for want in ["cross", "same", "near", "single"]:
+        groups = sorted(g for g in members if kind.get(g, "single") == want)  # sorted: reproducible
+        rng.shuffle(groups)
+        for g in groups:
+            f = min(range(k), key=lambda i: (sizes[i], i))
+            sizes[f] += len(members[g])
+            for pid in members[g]:
+                fold_of[pid] = f
+    return fold_of
 
 
-def evaluate_duplicates(train_records, train_vectors, eval_records, eval_vectors,
-                        near_miss_pairs=None) -> dict:
-    """Tune the threshold on the TRAIN pool, then report on the EVAL pool at that threshold.
+def cross_validate(records, vectors, near_miss_pairs=None, same_ward_only=False,
+                   k=N_FOLDS, seed=FOLD_SEED) -> dict:
+    """5-fold cross-validation of the duplicate finder, folds grouped by incident.
 
-    For each query petition the finder searches all OTHER petitions in its own pool (train
-    pool or eval pool). That is fair because eval.split_val keeps a duplicate and its
-    original on the same side. A returned (query, match) counts as one unordered pair.
-    TP, FP, FN, precision, recall and F1 are defined in count_pairs.
+    For each fold: tune the threshold on the other k-1 folds (queries and candidates both
+    drawn from those folds only), then score the held-out fold: each held-out petition is a
+    query against ALL petitions. TP / FP / FN are counted on unordered pairs (count_pairs).
+    Returns the per-fold numbers, their mean, and the pooled counts.
 
-    Also reported: recall on cross-language vs same-language planted pairs, and how many
-    near-miss pairs (same ward and department, different problem; see generate.py) the
-    finder wrongly returned. near_miss_pairs is a list of (id, id); only those with both
-    petitions in the pool are counted, because the split does not keep them together. The
-    eval pool holds few of them, so the same counts are also given for the train pool
-    (at the same threshold) as a larger, but tuned-on, sample.
+    Pooled = counts added over the k folds (planted pairs are in exactly one fold, so TP and
+    FN simply add; a false pair found from two different folds is counted once). The mean is
+    the average of the per-fold precision / recall / F1.
+    near_miss: pairs that look alike but are different incidents; "false matches" are those
+    returned as duplicates. Recall is also split into cross-language and same-language pairs."""
+    vectors = np.ascontiguousarray(vectors, dtype=np.float32)
+    fold_of = assign_folds(records, near_miss_pairs, k, seed)
+    lang = {r.id: r.language for r in records}
+    near_all = {frozenset(p) for p in (near_miss_pairs or [])}
+    folds, pooled_fp = [], set()
+    tot = {"tp": 0, "fn": 0, "tp_cross": 0, "n_cross": 0, "tp_same": 0, "n_same": 0,
+           "near_returned": 0, "n_near": 0}
+    for f in range(k):
+        train_idx = [i for i, r in enumerate(records) if fold_of[r.id] != f]
+        held_idx = [i for i, r in enumerate(records) if fold_of[r.id] == f]
+        train = [records[i] for i in train_idx]
+        held = [records[i] for i in held_idx]
+        threshold, train_f1 = tune_threshold(train, vectors[train_idx], same_ward_only=same_ward_only)
+
+        ranked = ranked_hits(held, vectors[held_idx], records, vectors, same_ward_only)
+        returned = pairs_at(held, ranked, threshold)
+        planted = planted_pairs(held)
+        c = count_pairs(returned, planted)
+        cross = {p for p in planted if len({lang[i] for i in p}) == 2}
+        same = planted - cross
+        near = {p for p in near_all if all(fold_of.get(i) == f for i in p)}
+
+        folds.append({
+            "fold": f, "threshold": threshold, "tune_f1": train_f1,
+            "n_petitions": len(held), "n_pairs": len(planted),
+            "tp": c["tp"], "fp": c["fp"], "fn": c["fn"],
+            "precision": c["precision"], "recall": c["recall"], "f1": c["f1"],
+            "n_cross": len(cross), "tp_cross": len(cross & returned),
+            "n_same": len(same), "tp_same": len(same & returned),
+            "n_near_miss": len(near), "near_miss_false_matches": len(near & returned),
+        })
+        pooled_fp |= returned - planted
+        tot["tp"] += c["tp"]
+        tot["fn"] += c["fn"]
+        tot["tp_cross"] += len(cross & returned)
+        tot["n_cross"] += len(cross)
+        tot["tp_same"] += len(same & returned)
+        tot["n_same"] += len(same)
+        tot["near_returned"] += len(near & returned)
+        tot["n_near"] += len(near)
+
+    def ratio(a, b):
+        return a / b if b else None
+
+    pooled = {"tp": tot["tp"], "fp": len(pooled_fp), "fn": tot["fn"],
+              **_prf(tot["tp"], len(pooled_fp), tot["fn"]),
+              "recall_cross": ratio(tot["tp_cross"], tot["n_cross"]),
+              "recall_same": ratio(tot["tp_same"], tot["n_same"]),
+              "n_cross": tot["n_cross"], "n_same": tot["n_same"],
+              "near_miss_false_matches": tot["near_returned"], "n_near_miss": tot["n_near"]}
+    mean = {m: float(np.mean([x[m] for x in folds])) for m in ("precision", "recall", "f1")}
+    mean["threshold"] = float(np.mean([x["threshold"] for x in folds]))
+    return {"same_ward_only": same_ward_only, "folds": folds, "mean": mean, "pooled": pooled}
+
+
+def evaluate_duplicates(records, vectors, near_miss_pairs=None, k=N_FOLDS) -> dict:
+    """The duplicate block of every eval result: 5-fold by incident, in both modes.
+
+    records: ALL generated petitions; vectors: one L2-normalised row each (the setup's embed).
+    near_miss_pairs: list of (id, id) of look-alike but different incidents, or None.
+    Keys of the result:
+      dup_eval            "5-fold by incident"
+      dup_modes           {"all_wards": cross_validate(...), "same_ward_only": cross_validate(...)}
+      dup_threshold       the threshold tuned on ALL petitions in all-wards mode, the value the
+                          live pipeline loads (pipeline.dup_threshold_from_results). It is NOT
+                          an evaluation number: the CV thresholds in dup_modes are.
+      dup_threshold_same_ward   the same for same-ward-only mode
+      dup_precision, dup_recall, dup_f1, dup_recall_cross, dup_recall_same,
+      near_miss_false_matches   shortcuts to the pooled all-wards numbers
     """
-    threshold, train_f1 = tune_threshold(train_records, train_vectors)
-    ev = score_pool(eval_records, eval_vectors, threshold, near_miss_pairs)
-    tr = score_pool(train_records, train_vectors, threshold, near_miss_pairs)
+    vectors = np.ascontiguousarray(vectors, dtype=np.float32)
+    modes = {"all_wards": cross_validate(records, vectors, near_miss_pairs, False, k),
+             "same_ward_only": cross_validate(records, vectors, near_miss_pairs, True, k)}
+    all_wards = modes["all_wards"]["pooled"]
     return {
-        "dup_threshold": threshold,
-        "dup_train_f1": train_f1,
-        "dup_precision": ev["precision"], "dup_recall": ev["recall"], "dup_f1": ev["f1"],
-        "dup_tp": ev["tp"], "dup_fp": ev["fp"], "dup_fn": ev["fn"],
-        "dup_recall_cross": ev["recall_cross"], "dup_recall_same": ev["recall_same"],
-        "n_dup_pairs": ev["n_pairs"], "n_dup_cross": ev["n_cross"], "n_dup_same": ev["n_same"],
-        "n_near_miss_in_pool": ev["n_near_miss_in_pool"],
-        "near_miss_false_matches": ev["near_miss_false_matches"],
-        # The same threshold applied to the train pool it was tuned on.
-        "dup_train_precision": tr["precision"], "dup_train_recall": tr["recall"],
-        "n_near_miss_in_train_pool": tr["n_near_miss_in_pool"],
-        "near_miss_false_matches_train": tr["near_miss_false_matches"],
+        "dup_eval": f"{k}-fold by incident",
+        "dup_folds": k,
+        "dup_modes": modes,
+        "dup_threshold": tune_threshold(records, vectors)[0],
+        "dup_threshold_same_ward": tune_threshold(records, vectors, same_ward_only=True)[0],
+        "dup_precision": all_wards["precision"], "dup_recall": all_wards["recall"],
+        "dup_f1": all_wards["f1"],
+        "dup_recall_cross": all_wards["recall_cross"], "dup_recall_same": all_wards["recall_same"],
+        "near_miss_false_matches": all_wards["near_miss_false_matches"],
     }
