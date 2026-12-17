@@ -1,22 +1,30 @@
-"""Classifier setups for the ablation table. Every setup has the same two methods,
+"""Classifier setups for the ablation table. Every setup has the same methods,
 so eval.py can run any of them: add a new class and register it in SETUPS."""
+import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegressionCV
 
 from kural.clean import mask_pii
-from kural.config import DEPARTMENTS, URGENCY
+from kural.config import DEPARTMENTS, E5_MODEL, MINILM_MODEL, URGENCY
+from kural.embed import encode
 
 
 class Setup:
     """Common interface. name is the key used on the command line and in results files."""
 
     name: str = "base"
+    # False makes embedding setups skip the disk cache (the latency test needs real timings).
+    use_cache: bool = True
 
     def fit(self, texts: list[str], depts: list[str], urgencies: list[str]) -> None:
         raise NotImplementedError
 
     def predict(self, texts: list[str]) -> list[dict]:
         """One dict per text: department, dept_proba, urgency, urgency_proba."""
+        raise NotImplementedError
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        """One L2-normalised row per text, for the duplicate finder. Call after fit()."""
         raise NotImplementedError
 
 
@@ -35,6 +43,23 @@ def _tuned_lr(labels):
     return LogisticRegressionCV(
         Cs=[0.1, 1, 10, 100], cv=folds, scoring="f1_macro", max_iter=3000, class_weight="balanced"
     )
+
+
+def _predict_from_features(dept_model, urgency_model, X) -> list[dict]:
+    """Turn feature rows into the prediction dicts every setup returns."""
+    dept_p = dept_model.predict_proba(X)
+    urg_p = urgency_model.predict_proba(X)
+    out = []
+    for d_row, u_row in zip(dept_p, urg_p):
+        d = _proba_dict(dept_model, d_row, DEPARTMENTS)
+        u = _proba_dict(urgency_model, u_row, URGENCY)
+        out.append({
+            "department": max(d, key=d.get),
+            "dept_proba": d,
+            "urgency": max(u, key=u.get),
+            "urgency_proba": u,
+        })
+    return out
 
 
 class TfidfLR(Setup):
@@ -65,20 +90,50 @@ class TfidfLR(Setup):
 
     def predict(self, texts) -> list[dict]:
         X = self.vectorizer.transform([mask_pii(t) for t in texts])
-        dept_p = self.dept_model.predict_proba(X)
-        urg_p = self.urgency_model.predict_proba(X)
-        out = []
-        for d_row, u_row in zip(dept_p, urg_p):
-            d = _proba_dict(self.dept_model, d_row, DEPARTMENTS)
-            u = _proba_dict(self.urgency_model, u_row, URGENCY)
-            out.append({
-                "department": max(d, key=d.get),
-                "dept_proba": d,
-                "urgency": max(u, key=u.get),
-                "urgency_proba": u,
-            })
-        return out
+        return _predict_from_features(self.dept_model, self.urgency_model, X)
+
+    def embed(self, texts) -> np.ndarray:
+        """TF-IDF vectors as dense unit-length rows. TF-IDF is not multilingual: a Tamil and
+        an English petition share almost no character n-grams, so cross-language similarity
+        will be near zero. That is what the duplicate ablation should show."""
+        X = self.vectorizer.transform([mask_pii(t) for t in texts]).toarray().astype(np.float32)
+        norms = np.linalg.norm(X, axis=1, keepdims=True)
+        return X / np.maximum(norms, 1e-12)  # an all-zero row stays zero
 
 
-# Later: "minilm", "e5", "e5_rules", "translate" are added here, one class each.
-SETUPS = {"tfidf": TfidfLR}
+class EmbeddingLR(Setup):
+    """Sentence embedding (frozen model) + the same CV-tuned logistic regression as TfidfLR."""
+
+    model_name: str = ""
+
+    def __init__(self):
+        self.dept_model = None
+        self.urgency_model = None
+
+    def embed(self, texts) -> np.ndarray:
+        # embed.encode masks PII, adds the e5 prefix when needed, and caches on disk.
+        return encode(texts, self.model_name, use_cache=self.use_cache)
+
+    def fit(self, texts, depts, urgencies) -> None:
+        X = self.embed(texts)
+        self.dept_model = _tuned_lr(depts).fit(X, depts)
+        self.urgency_model = _tuned_lr(urgencies).fit(X, urgencies)
+
+    def predict(self, texts) -> list[dict]:
+        return _predict_from_features(self.dept_model, self.urgency_model, self.embed(texts))
+
+
+class MiniLMLR(EmbeddingLR):
+    """paraphrase-multilingual-MiniLM-L12-v2 embeddings + logistic regression."""
+    name = "minilm"
+    model_name = MINILM_MODEL
+
+
+class E5LR(EmbeddingLR):
+    """multilingual-e5-base embeddings + logistic regression."""
+    name = "e5"
+    model_name = E5_MODEL
+
+
+# Later: "e5_rules" and "translate" are added here, one class each.
+SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR}

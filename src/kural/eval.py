@@ -19,6 +19,8 @@ import sklearn
 from sklearn.metrics import f1_score
 
 from kural.config import DATA_DIR, DEPARTMENTS, LANGUAGES, REPO_ROOT
+from kural.duplicates import evaluate_duplicates as score_duplicates
+from kural.embed import device_name
 from kural.models import SETUPS
 from kural.schema import Petition, load_jsonl
 
@@ -118,14 +120,50 @@ def confusion_text(m) -> str:
     return "\n".join(lines)
 
 
-def evaluate(setup, train: list[Petition], test: list[Petition]) -> dict:
+N_LATENCY = 50  # single petitions timed one at a time
+
+
+def single_latency_ms(setup, texts: list[str], n: int = N_LATENCY, seed: int = SEED) -> dict:
+    """Time predict() on n petitions, ONE at a time (what a clerk's request does), after one
+    warm-up call. Returns the median and 95th percentile in ms. The disk cache is switched
+    off so an embedding setup pays its real cost. Covers predict() only: not cleaning,
+    duplicate search or the summary. TODO(verify) end to end on the demo laptop."""
+    sample = random.Random(seed).sample(texts, min(n, len(texts)))
+    setup.predict(sample[:1])  # warm-up: first call loads weights / compiles kernels
+    times = []
+    for t in sample:
+        t0 = time.perf_counter()
+        setup.predict([t])
+        times.append((time.perf_counter() - t0) * 1000)
+    return {"median": float(np.median(times)), "p95": float(np.percentile(times, 95)),
+            "n": len(times)}
+
+
+def evaluate_duplicates(setup, train: list[Petition], test: list[Petition],
+                        near_miss_pairs=None) -> dict:
+    """Embed both pools with the (already fitted) setup, tune the similarity threshold on the
+    train pool, and score the eval pool. Details are in kural.duplicates."""
+    train_vecs = setup.embed([r.text for r in train])
+    test_vecs = setup.embed([r.text for r in test])
+    return score_duplicates(train, train_vecs, test, test_vecs, near_miss_pairs)
+
+
+def evaluate(setup, train: list[Petition], test: list[Petition], near_miss_pairs=None) -> dict:
     """Fit on train, predict test, return every metric as a plain dict."""
     setup.fit([r.text for r in train], [r.department for r in train], [r.urgency for r in train])
 
     texts = [r.text for r in test]
+    # Timings must not hit the embedding cache, or they would measure a file read.
+    setup.use_cache = False
+    # Warm-up: with a warm disk cache fit() never loaded the model, so the first uncached
+    # call would otherwise include the model load time.
+    setup.predict(texts[:1])
     t0 = time.perf_counter()
-    preds = setup.predict(texts)
+    setup.predict(texts)
     elapsed_ms = (time.perf_counter() - t0) * 1000
+    latency = single_latency_ms(setup, texts)
+    setup.use_cache = True
+    preds = setup.predict(texts)  # the predictions we score
 
     true_d = [r.department for r in test]
     pred_d = [p["department"] for p in preds]
@@ -158,6 +196,7 @@ def evaluate(setup, train: list[Petition], test: list[Petition]) -> dict:
     wrong.sort(key=lambda w: w["confidence"])
 
     m = confusion(true_d, pred_d)
+    dup = evaluate_duplicates(setup, train, test, near_miss_pairs)
     return {
         "n_train": len(train),
         "n_eval": len(test),
@@ -171,11 +210,14 @@ def evaluate(setup, train: list[Petition], test: list[Petition]) -> dict:
         # Whole-batch predict time divided by n: a mean, not a true median, and it
         # includes no cleaning or summary step. TODO(verify) on the demo laptop.
         "predict_ms_per_petition_batch_mean": elapsed_ms / max(len(test), 1),
+        # True per-petition latency: predict() on single petitions, one at a time.
+        "predict_ms_single_median": latency["median"],
+        "predict_ms_single_p95": latency["p95"],
+        "predict_ms_single_n": latency["n"],
+        # "mps:0" / "cpu" for the sentence-transformers models; None for TF-IDF.
+        "embedding_device": device_name(),
+        **dup,
     }
-
-
-def evaluate_duplicates(*args, **kwargs):
-    raise NotImplementedError("needs embeddings; comes with M3")
 
 
 # ---------------------------------------------------------------- provenance and output
@@ -234,8 +276,26 @@ def print_report(setup_name, split, m) -> None:
     for w in m["lowest_confidence_wrong"]:
         print(f"  {w['id']} [{w['style']}] true={w['true']} pred={w['predicted']} "
               f"conf={w['confidence']:.2f} | {w['text']}")
-    print(f"\nPredict latency (batch time / n, a mean): "
+    print("\nDuplicate finder (threshold tuned on the train pool, scored on the eval pool):")
+    print(f"  threshold {fmt(m['dup_threshold'])}  (train-pool F1 at it: {fmt(m['dup_train_f1'])})")
+    print(f"  eval pool: {m['n_dup_pairs']} planted pairs "
+          f"({m['n_dup_cross']} cross-language, {m['n_dup_same']} same-language)")
+    print(f"  Dup precision {fmt(m['dup_precision'])}  recall {fmt(m['dup_recall'])}  "
+          f"F1 {fmt(m['dup_f1'])}  (TP {m['dup_tp']}, FP {m['dup_fp']}, FN {m['dup_fn']})")
+    print(f"  recall cross-language {fmt(m['dup_recall_cross'])}  "
+          f"same-language {fmt(m['dup_recall_same'])}")
+    nm = m["near_miss_false_matches"]
+    print(f"  near-miss pairs wrongly returned: "
+          f"{'n/a' if nm is None else nm} of {m['n_near_miss_in_pool']} in the eval pool")
+    print(f"  same threshold on the train pool (tuned there): precision {fmt(m['dup_train_precision'])}"
+          f"  recall {fmt(m['dup_train_recall'])}  F1 {fmt(m['dup_train_f1'])}; near-miss pairs "
+          f"wrongly returned: {m['near_miss_false_matches_train']} of "
+          f"{m['n_near_miss_in_train_pool']}")
+    print(f"\nEmbedding device: {m['embedding_device'] or 'none (TF-IDF, scikit-learn on CPU)'}")
+    print(f"Predict latency, batch time / n (a mean): "
           f"{m['predict_ms_per_petition_batch_mean']:.2f} ms per petition")
+    print(f"Predict latency, one petition at a time (n={m['predict_ms_single_n']}): "
+          f"median {m['predict_ms_single_median']:.2f} ms, p95 {m['predict_ms_single_p95']:.2f} ms")
 
 
 def main(argv=None) -> int:
@@ -260,7 +320,14 @@ def main(argv=None) -> int:
             return 2
         train, evalset = records, load_jsonl(TEST_FILE)
 
-    metrics = evaluate(SETUPS[args.setup](), train, evalset)
+    # Near-miss pairs sit next to the generated file; the handwritten test set has none.
+    near_file = Path(args.train).parent / "near_miss_pairs.txt"
+    near_pairs = None
+    if args.split == "val" and near_file.exists():
+        near_pairs = [tuple(line.split()) for line in near_file.read_text().splitlines()
+                      if line.strip()]
+
+    metrics = evaluate(SETUPS[args.setup](), train, evalset, near_pairs)
     print_report(args.setup, args.split, metrics)
     path = write_results(metrics, args.setup, args.split, args.train, SEED, args.out_dir)
     print(f"\nWrote {path}")

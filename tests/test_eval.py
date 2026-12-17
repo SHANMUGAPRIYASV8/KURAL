@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from kural.config import DEPARTMENTS, URGENCY
@@ -40,6 +41,28 @@ def test_metrics_end_to_end():
         assert 0.0 <= s["dept_macro_f1"] <= 1.0
     assert len(m["confusion_matrix"]) == 7 and len(m["confusion_matrix"][0]) == 7
     assert sum(map(sum, m["confusion_matrix"])) == len(val)
+
+
+def test_metrics_include_duplicates_and_single_petition_latency():
+    train, val = split_val(load_jsonl(MINI))
+    m = evaluate(TfidfLR(), train, val, near_miss_pairs=[])
+    for key in ["dup_threshold", "dup_precision", "dup_recall", "dup_f1", "dup_recall_cross",
+                "dup_recall_same", "near_miss_false_matches", "predict_ms_single_median",
+                "predict_ms_single_p95", "predict_ms_per_petition_batch_mean", "embedding_device"]:
+        assert key in m
+    assert 0.3 <= m["dup_threshold"] <= 0.99
+    assert m["predict_ms_single_p95"] >= m["predict_ms_single_median"] > 0
+    assert m["near_miss_false_matches"] == 0
+
+
+def test_tfidf_embed_rows_are_unit_length():
+    records = load_jsonl(MINI)
+    setup = TfidfLR()
+    setup.fit([r.text for r in records], [r.department for r in records],
+              [r.urgency for r in records])
+    v = setup.embed([r.text for r in records[:5]])
+    assert v.shape[0] == 5 and v.dtype.name == "float32"
+    assert np.allclose(np.linalg.norm(v, axis=1), 1.0, atol=1e-5)
 
 
 def test_predict_probabilities_sum_to_one():
