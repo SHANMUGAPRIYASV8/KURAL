@@ -260,10 +260,12 @@ class HybridE5(E5Rules):
         proba = self.en_dept_model.predict_proba(encode(english, self.model_name, use_cache=self.use_cache))
         for i, eng, row in zip(unsure, english, proba):
             p = preds[i]
+            # English text is not translated: it goes to the English-trained model as it is.
+            is_en = detect_language(mask_pii(texts[i])) == "en"
             d = _proba_dict(self.en_dept_model, row, DEPARTMENTS)
             p["e5_department"] = p["department"]
             p["department"], p["dept_proba"] = max(d, key=d.get), d
-            p["dept_source"] = "translated"
+            p["dept_source"] = "english_model" if is_en else "translated"
             p["english_text"] = eng
             result = apply_rules(texts[i], p["department"], p["model_urgency"])
             p["urgency"], p["urgency_reason"] = result["level"], result["reason"]
