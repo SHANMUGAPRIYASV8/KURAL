@@ -228,3 +228,6 @@ data/queue.jsonl
 
 # Kural: backups of the override log made by "Clear demo queue"
 data/*.bak
+
+# macOS folder metadata
+.DS_Store

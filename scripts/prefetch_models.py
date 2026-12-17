@@ -2,7 +2,7 @@
 After this, the demo runs with Wi-Fi off (D5). Run: uv run python scripts/prefetch_models.py
 
 Downloads (sizes measured on the build Mac): multilingual-e5-base ~1.1 GB, MiniLM ~0.4 GB,
-gemma-3-4b-it-4bit ~3.2 GB (summary model, Apple Silicon only, needs `uv sync --extra summary`)."""
+EasyOCR ta+en ~0.3 GB (craft 83 MB + tamil 215 MB), gemma-3-4b-it-4bit ~3.2 GB (summary model, Apple Silicon only, needs `uv sync --extra summary`)."""
 import os
 
 os.environ["HF_HUB_OFFLINE"] = "0"  # this script is the one place that may go online (kural.config defaults to offline)
@@ -21,4 +21,10 @@ for name in (E5_MODEL, MINILM_MODEL, SUMMARY_MODEL):
     print(f"downloading {name} ...", flush=True)
     path = snapshot_download(name, allow_patterns=WANTED)
     print(f"  ok: {path}")
-print("All models are in .cache/huggingface. You can now turn Wi-Fi off.")
+# EasyOCR Tamil + English models for photo/scan input (D19). Goes to .cache/easyocr, not Hugging Face.
+print("downloading EasyOCR Tamil + English models ...", flush=True)
+from kural.ocr import get_reader  # noqa: E402
+
+get_reader(download=True)
+print("  ok: .cache/easyocr")
+print("All models are in .cache/ (huggingface and easyocr). You can now turn Wi-Fi off.")

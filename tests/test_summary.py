@@ -6,6 +6,15 @@ import pytest
 from kural import summary
 
 
+
+@pytest.fixture(autouse=True)
+def _fresh_summary_state(monkeypatch):
+    # summary.py remembers a failed model load for the whole process (so a demo never retries a
+    # broken model on every petition). Tests that use a fake model must not leak that memory
+    # into the real-model test, so every test starts with a clean state.
+    monkeypatch.setattr(summary, "_model", None)
+    monkeypatch.setattr(summary, "_load_failed", False)
+
 def test_fallback_when_env_var_unset(monkeypatch):
     monkeypatch.delenv("KURAL_SUMMARY_MODEL", raising=False)
     s, method = summary.summarise("Respected Sir, the road is broken. Please fix.", "en", "roads", "High")
@@ -64,7 +73,8 @@ def test_off_switch_and_default_not_enabled_without_model(monkeypatch):
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not os.environ.get("KURAL_SUMMARY_MODEL"), reason="KURAL_SUMMARY_MODEL not set")
+@pytest.mark.skipif(os.environ.get("KURAL_SUMMARY_MODEL", "off") == "off" or not os.environ.get("KURAL_SUMMARY_MODEL"),
+                    reason="no real summary model selected (KURAL_SUMMARY_MODEL unset or off)")
 def test_real_model_tamil_petition():
     text = "குழாய் தண்ணீரில் புழு வருகிறது, நாற்றமும் அடிக்கிறது, பேருந்து நிலையம் அருகே. இன்றே நடவடிக்கை எடுக்கவும்."
     s, method = summary.summarise(text, "ta", "water_supply", "Critical")

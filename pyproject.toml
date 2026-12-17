@@ -13,6 +13,7 @@ dependencies = [
     "streamlit",
     "pandas",
     "numpy",
+    "easyocr>=1.7.2",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,240 @@
+{
+ "images": "/Users/dayaanidhisv/college/hacknorth/KURAL/data/ocr_samples/rendered",
+ "texts": "/Users/dayaanidhisv/college/hacknorth/KURAL/data/generated/petitions.jsonl",
+ "per_style": {
+  "en": {
+   "n": 5,
+   "median_cer": 0.0189,
+   "dept_agreement": 1.0,
+   "urgency_agreement": 1.0,
+   "median_ocr_seconds": 1.16,
+   "claimed": true
+  },
+  "hi": {
+   "n": 5,
+   "median_cer": 0.9318,
+   "dept_agreement": 0.2,
+   "urgency_agreement": 0.2,
+   "median_ocr_seconds": 1.61,
+   "claimed": false
+  },
+  "ta": {
+   "n": 5,
+   "median_cer": 0.3,
+   "dept_agreement": 0.6,
+   "urgency_agreement": 0.8,
+   "median_ocr_seconds": 1.56,
+   "claimed": true
+  },
+  "tanglish": {
+   "n": 5,
+   "median_cer": 0.0159,
+   "dept_agreement": 1.0,
+   "urgency_agreement": 1.0,
+   "median_ocr_seconds": 1.3,
+   "claimed": true
+  }
+ },
+ "per_image": [
+  {
+   "id": "gen-0001",
+   "style": "ta",
+   "cer": 0.2683,
+   "ocr_confidence": 0.395,
+   "ocr_seconds": 1.67,
+   "same_department": false,
+   "same_urgency": true,
+   "ocr_text": "மதபிபப்ிறகுரிய ஐயா, காலவாயக்கர சால பைகுதி பூஙகா அருகசுகாதார நிலயைதத ில பபபி சுகர மாததரிரகைள மருநத்ு இலல எனற்ு நசோயாள கள அனுபப்ுகிறாரகள இபப்குதியில குழநத்கைளும முதிவரகளும வச ிகிறாரகள"
+  },
+  {
+   "id": "gen-0002",
+   "style": "tanglish",
+   "cer": 0.0126,
+   "ocr_confidence": 0.845,
+   "ocr_seconds": 1.3,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Vanakkam sir, Eri Karai Road la kovil pakkathula daily sila payyanunga kindal panraanga, ponnunga bayappadraanga Innaikae action edunga, nilamai mosamaaguthu"
+  },
+  {
+   "id": "gen-0003",
+   "style": "ta",
+   "cer": 0.3,
+   "ocr_confidence": 0.312,
+   "ocr_seconds": 1.09,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "3வது குறுககுத தரு பகுத ி ரஷேன கட அருகளஎன நிலததின கிரயைப பததரிரததுககுப்பிறகு நில வணதத ில பயெர மாறற் வணேட்ுமநனற் ி"
+  },
+  {
+   "id": "gen-0004",
+   "style": "en",
+   "cer": 0.0189,
+   "ocr_confidence": 0.721,
+   "ocr_seconds": 0.82,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Kindly send the fogging machine to Bazaar Street near the market, as the mosquito nuisance has increased"
+  },
+  {
+   "id": "gen-0005",
+   "style": "ta",
+   "cer": 0.1869,
+   "ocr_confidence": 0.474,
+   "ocr_seconds": 0.97,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "வது குறுககுத தரௌ பகுதி சமுதாயக கூடம அருகூ ஒரு தருவ ிககு எரியவிலல,ை பலப் மாறற்வும. Thank you ஐயா."
+  },
+  {
+   "id": "gen-0006",
+   "style": "hi",
+   "cer": 0.9143,
+   "ocr_confidence": 0.099,
+   "ocr_seconds": 1.72,
+   "same_department": false,
+   "same_urgency": false,
+   "ocr_text": "FCaTFzTs #ஙதி IF அI {ரரிகT31அR7#4 4=5 31 #73174{#74{85#7#=5731%[/ 5#74576%ஈ#ஈ ,ஆச =51537I ஈ ர9<= கா48க*"
+  },
+  {
+   "id": "gen-0007",
+   "style": "ta",
+   "cer": 0.3455,
+   "ocr_confidence": 0.512,
+   "ocr_seconds": 1.56,
+   "same_department": true,
+   "same_urgency": false,
+   "ocr_text": "க செககு ரத வதீி பகுதி கஃோயில அருகளேன மனயைின படடாவில பழயை உர மியைாளரின பயெர உ ளத  , பயெர மாறற்ம சயெய்வும வாரட் - அலுவலகததில ஏறகனவல தரெவவ ிததுளளனே உஙகள பதில எதரிரபாரகக ிறனே"
+  },
+  {
+   "id": "gen-0008",
+   "style": "ta",
+   "cer": 0.3059,
+   "ocr_confidence": 0.54,
+   "ocr_seconds": 1.89,
+   "same_department": false,
+   "same_urgency": true,
+   "ocr_text": "பூங்கா அவனெய்ூ பகுத ி சமுதாயக கூடம அருகஉளள என வட்டுககு புதிய குடிரீ ணபைப்ு கடேiட - வ பணபப் திதுளளனே நிலயை தரெ வெிககவும இது அவசரம இலல,ை னால கவனிகக வணேடும இபப்குதி மககளும இதயைவேிருமப் கிறாரகள:"
+  },
+  {
+   "id": "gen-0009",
+   "style": "hi",
+   "cer": 0.939,
+   "ocr_confidence": 0.012,
+   "ocr_seconds": 1.61,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "<, =5{$PRT775 =4#=`5த4#$71#=<1&~|5<46 ,7=73;&<7<675| 84931~5151{<4|& $*,517#5<57 |76#=ஏ675~5"
+  },
+  {
+   "id": "gen-0011",
+   "style": "en",
+   "cer": 0.0141,
+   "ocr_confidence": 0.809,
+   "ocr_seconds": 1.12,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Sir, Every day a group of youths passes remarks at girls on 3rd Cross Street near the market; this eve teasing has become a daily harassment"
+  },
+  {
+   "id": "gen-0012",
+   "style": "en",
+   "cer": 0.0217,
+   "ocr_confidence": 0.787,
+   "ocr_seconds": 2.03,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Sir, please look into this There is a deep pothole on Housing Board Colony near the market and 6 two wheelers have fallen into it this week; accidents will continue Small children and old people live in this area. We informed the local office earlier but nothing happened"
+  },
+  {
+   "id": "gen-0013",
+   "style": "hi",
+   "cer": 0.9318,
+   "ocr_confidence": 0.041,
+   "ocr_seconds": 0.97,
+   "same_department": false,
+   "same_urgency": false,
+   "ocr_text": "=5167, 4ங16=#6த4==75<`$<474|&, 7sHர்சu 673| &=44|6|"
+  },
+  {
+   "id": "gen-0014",
+   "style": "en",
+   "cer": 0.0145,
+   "ocr_confidence": 0.835,
+   "ocr_seconds": 1.16,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Vehicles are parked wrongly on Lake View Road, near the ration shop, and block the lane; please take action on parking Thanks in advance"
+  },
+  {
+   "id": "gen-0015",
+   "style": "tanglish",
+   "cer": 0.0159,
+   "ocr_confidence": 0.819,
+   "ocr_seconds": 1.32,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Housing Board Colony la kovil pakkathula oru veetla dengue confirm aagiruku, suthi thanni nikkudhu, noi parava vaaippu irukku Pakkathula school irukku, pasanga daily inga poraanga Nandri"
+  },
+  {
+   "id": "gen-0016",
+   "style": "tanglish",
+   "cer": 0.0331,
+   "ocr_confidence": 0.674,
+   "ocr_seconds": 1.08,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Vanakkam sir Kovil Street Ia bus stand pakkathula road nadula manhole moodi illa, night Ia two wheeler vilunthuduvaanga"
+  },
+  {
+   "id": "gen-0017",
+   "style": "tanglish",
+   "cer": 0.0,
+   "ocr_confidence": 0.703,
+   "ocr_seconds": 1.0,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Mazhai ku aprom Eri Karai Road la community hall pakkathula road ulvaangiduchu, vandi maatikkuthu, accident aaguthu."
+  },
+  {
+   "id": "gen-0019",
+   "style": "hi",
+   "cer": 0.9739,
+   "ocr_confidence": 0.003,
+   "ocr_seconds": 1.16,
+   "same_department": false,
+   "same_urgency": false,
+   "ocr_text": "4{#த=|###47~$<{75=78=கி3[த4= HmPT=TT16 =loqergl 5ள8#எ11:9574|675"
+  },
+  {
+   "id": "gen-0021",
+   "style": "hi",
+   "cer": 0.8594,
+   "ocr_confidence": 0.043,
+   "ocr_seconds": 2.23,
+   "same_department": false,
+   "same_urgency": false,
+   "ocr_text": "Respected Sir, ஈFக g4 7#ஈகத IFRT AHar ஈsக கி#க ஆக T5 8, 84r1ி7#ள87ஈரி7கர 9178 547 676$ஈ=41அ,8ச =6/53T| 4##=87831<#=47%4 ஏ5=3%<7#| 849874<5/{<4|& $?|"
+  },
+  {
+   "id": "gen-0022",
+   "style": "tanglish",
+   "cer": 0.0166,
+   "ocr_confidence": 0.756,
+   "ocr_seconds": 1.32,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "Housing Board Colony Ia ration kadai pakkathula irundhu community certificate ku apply panni rendu maasam aachu, status sollunga. Ward office la already sollitten Reply ku waiting"
+  },
+  {
+   "id": "gen-0034",
+   "style": "en",
+   "cer": 0.02,
+   "ocr_confidence": 0.866,
+   "ocr_seconds": 1.7,
+   "same_department": true,
+   "same_urgency": true,
+   "ocr_text": "The bill received for my house on Canal Bank Road, near the ration shop, shows a reading much higher than my usage; kindly verify the meter reading Thanks in advance My phone number is 9885863906."
+  }
+ ]
+}

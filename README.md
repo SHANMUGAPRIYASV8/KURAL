@@ -32,7 +32,7 @@ uv run pytest -m "not slow"      # fast tests
 uv run pytest -m slow -s         # loads multilingual-e5-base; downloads about 1.1 GB (e5; MiniLM adds ~0.4 GB when first loaded) into .cache/ the first time
 uv sync --extra summary          # Apple Silicon only: adds mlx-lm for the summary model
 ```
-Model files are cached in `.cache/huggingface` inside the repo (gitignored).
+Model files are cached in `.cache/huggingface` (and `.cache/easyocr` for the OCR models) inside the repo (gitignored).
 
 ## Run
 ```
@@ -40,6 +40,15 @@ uv run python -m kural.generate --seed 42 --n 400 --out data/generated/petitions
 uv run python -m kural.eval --setup e5 --split val                                         # setups: tfidf, minilm, e5, e5_rules
 uv run streamlit run src/kural/dashboard.py                                                # clerk dashboard
 uv run uvicorn kural.api:app --host 127.0.0.1 --port 8765                                  # local API: POST /triage, GET /queue, POST /override
+```
+
+### Photo or scan input (offline OCR, D19)
+The dashboard has a "Photo or scan of a printed petition" uploader. It reads the image with EasyOCR and puts the text in the petition box, so the clerk can fix OCR mistakes before pressing Triage. **Printed Tamil and English only. No handwriting. No Hindi** (EasyOCR cannot combine Tamil and Hindi in one reader). Measured numbers are in `results/ocr_bench_*.json` (rendered images are an easy best case; Tamil is much weaker than English).
+```
+uv run python scripts/render_petitions.py      # makes data/ocr_samples/rendered/<id>.png from generated petitions
+uv run python scripts/ocr_bench.py             # OCR + triage agreement on those images, per style
+# measure the team's real scans / phone photos: name each image by test id (EN-04.jpg, TA-02.png) in one folder
+uv run python scripts/ocr_bench.py --images data/ocr_samples/scans --texts data/test_sheet_prefilled.csv
 ```
 
 ## Run on a fresh Mac (the demo laptop)

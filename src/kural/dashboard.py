@@ -3,7 +3,12 @@
     uv run streamlit run src/kural/dashboard.py
 """
 import json
+from datetime import datetime
 
+# torch must be imported BEFORE kural.pipeline (which loads FAISS and scikit-learn first otherwise).
+# In the other order the OCR crashed the whole server with a segmentation fault on the build Mac
+# (probably two OpenMP libraries clashing; importing torch first avoids it).
+import torch  # noqa: F401
 import streamlit as st
 
 from kural.config import DATA_DIR, DEPARTMENTS, URGENCY
@@ -13,6 +18,19 @@ st.set_page_config(page_title="Kural: petition triage", layout="wide")
 
 WARDS = [f"W{i:02d}" for i in range(1, 21)]
 BADGE_COLOUR = {"Critical": "#d32f2f", "High": "#f59e0b", "Normal": "#757575"}
+
+
+@st.cache_resource(show_spinner="Loading the OCR models (first start only)...")
+def get_ocr():
+    """Load the OCR reader once. Returns the image_to_text function, or None if easyocr or its
+    models are missing (text input still works then)."""
+    try:
+        from kural.ocr import get_reader, image_to_text
+        get_reader()
+        return image_to_text
+    except Exception as err:  # missing package or missing model files
+        print("OCR not available:", err)
+        return None
 
 
 @st.cache_resource(show_spinner="Loading the models (first start only)...")
@@ -25,13 +43,18 @@ def badge(level: str) -> str:
             f"border-radius:10px;font-weight:bold'>{level}</span>")
 
 
+def needs_human_box(reason: str, top2: list) -> None:
+    """A clear box telling the clerk the machine is not sure, with the two most likely departments."""
+    st.warning("**Needs a human**  \n" + reason + "  \nTop 2 departments: "
+               + ", ".join(f"{d['department']} ({d['prob']:.2f})" for d in top2))
+
+
 def show_result(r: dict) -> None:
     """The result card for one freshly triaged petition."""
     st.markdown(f"**Urgency:** {badge(r['urgency'])} &nbsp; {r['urgency_reason']}", unsafe_allow_html=True)
     st.markdown(f"**Department:** {r['department']} (confidence {r['dept_confidence']:.2f})")
     if r["needs_human"]:
-        st.warning(f"Needs a human: {r['needs_human_reason']}")
-        st.write("Top 2 departments: " + ", ".join(f"{d['department']} ({d['prob']:.2f})" for d in r["dept_top2"]))
+        needs_human_box(r["needs_human_reason"], r["dept_top2"])
     st.markdown(f"**Summary:** {r['summary']}  \n<small>summary method: `{r['summary_method']}`</small>",
                 unsafe_allow_html=True)
     if r["duplicates"]:
@@ -44,6 +67,7 @@ def show_result(r: dict) -> None:
     st.text_area("Stored (masked) text", r["masked_text"], disabled=True, key=f"masked-{r['id']}")
 
 
+ocr = get_ocr()
 kural = get_kural()
 st.title("Kural: petition triage")
 
@@ -61,9 +85,42 @@ with st.sidebar:
             kural.process(row["text"], ward=row["ward"])
         st.success(f"Added {len(picked)} petitions to the queue.")
 
+    st.divider()
+    st.header("Reset")
+    st.caption("Empties the queue for a fresh demo. The clerk log is kept as a .bak file, never deleted.")
+    sure = st.checkbox("Yes, clear the demo queue")
+    if st.button("Clear demo queue", disabled=not sure):
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        if kural.overrides_file.exists():  # keep the log: rename, do not delete
+            kural.overrides_file.rename(kural.overrides_file.with_name(f"{kural.overrides_file.name}.{stamp}.bak"))
+        kural.queue_file.write_text("", encoding="utf-8")
+        get_kural.clear()  # the open Kural object still holds the old queue in memory: reload it
+        st.session_state.pop("last", None)
+        st.rerun()
+
 # ---- triage one petition
 st.subheader("New petition")
-text = st.text_area("Petition text (English, Tamil, Hindi or Tanglish)", height=120)
+text_col, photo_col = st.columns([3, 2])
+with photo_col:
+    # Photo / scan input (D19): printed Tamil or English text only. The OCR result goes into the
+    # text box on the left, so the clerk can read and fix it BEFORE pressing Triage.
+    photo = st.file_uploader("Photo or scan of a printed petition (png or jpg)", type=["png", "jpg", "jpeg"],
+                             disabled=ocr is None)
+    if ocr is None:
+        st.caption("OCR is not installed on this machine; type the petition instead.")
+    elif photo is not None and st.session_state.get("ocr_file") != photo.file_id:
+        with st.spinner("Reading the image..."):
+            ocr_text, ocr_conf, ocr_secs = ocr(photo.getvalue())
+        st.session_state["petition_text"] = ocr_text  # fills the text box below (before it is drawn)
+        st.session_state["ocr_file"] = photo.file_id
+        st.session_state["ocr_info"] = (ocr_conf, ocr_secs)
+    if photo is not None and "ocr_info" in st.session_state:
+        conf, secs = st.session_state["ocr_info"]
+        st.caption(f"OCR confidence {conf:.0%}, read in {secs:.1f} s. OCR can make mistakes: check and fix the "
+                   "text on the left before pressing Triage. Printed Tamil and English only, no handwriting.")
+with text_col:
+    text = st.text_area("Petition text (English, Tamil, Hindi, or Tamil mixed with English)", height=160,
+                        key="petition_text")
 ward = st.selectbox("Ward", WARDS)
 if st.button("Triage", type="primary") and text.strip():
     st.session_state["last"] = kural.process(text, ward=ward)
@@ -82,16 +139,19 @@ for q in queue:
                      f"{q.get('ward') or ''}", unsafe_allow_html=True)
         mid.write(q["summary"])
         mid.caption(f"summary method: {q.get('summary_method', 'n/a')}")
-        st.caption(f"{q['urgency_reason']} | status: {q['status']}"
-                   + (f" | NEEDS HUMAN: {q['needs_human_reason']}" if q["needs_human"] else ""))
-        c1, c2, c3, c4, c5 = st.columns([2, 2, 2, 3, 2])
+        st.caption(f"{q['urgency_reason']} | status: {q['status']}")
+        if q["needs_human"]:
+            needs_human_box(q["needs_human_reason"], q["dept_top2"])
+        # Department and Urgency get a wide row of their own so their labels are not cut off.
+        c1, c2, c3 = st.columns([3, 2, 2])
         dept = c1.selectbox("Department", DEPARTMENTS, index=DEPARTMENTS.index(q["final_department"]),
                             key=f"dept-{q['id']}")
         urg = c2.selectbox("Urgency", URGENCY, index=URGENCY.index(q["final_urgency"]), key=f"urg-{q['id']}")
         clerk = c3.text_input("Clerk name", key=f"clerk-{q['id']}")
+        c4, c5, c6 = st.columns([6, 1, 1])
         note = c4.text_input("Note", key=f"note-{q['id']}")
         confirm = c5.button("Confirm", key=f"ok-{q['id']}")
-        override = c5.button("Override", key=f"ov-{q['id']}")
+        override = c6.button("Override", key=f"ov-{q['id']}")
         if confirm or override:
             if not clerk.strip():
                 st.error("Enter your clerk name first.")
