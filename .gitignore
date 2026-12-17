@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Kural runtime files: the clerk queue and the override log (masked text only, but still local data)
+data/overrides.jsonl
+data/queue.jsonl

@@ -20,7 +20,10 @@ dependencies = [
 summary = ["mlx-lm"]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest",
+]
 
 [build-system]
 requires = ["hatchling"]

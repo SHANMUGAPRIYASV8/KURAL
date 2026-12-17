@@ -135,5 +135,26 @@ class E5LR(EmbeddingLR):
     model_name = E5_MODEL
 
 
-# Later: "e5_rules" and "translate" are added here, one class each.
-SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR}
+class E5Rules(E5LR):
+    """Ablation row "e5 + LR + urgency rules": the e5 classifier, then the urgency rule engine
+    (kural.urgency.apply_rules) on every prediction. Rules only raise the level (D4)."""
+    name = "e5_rules"
+
+    def predict(self, texts) -> list[dict]:
+        return self.predict_with_vectors(texts, self.embed(texts))
+
+    def predict_with_vectors(self, texts, vectors) -> list[dict]:
+        """Same as predict, but reuses vectors the caller already computed (saves a second
+        embedding pass in the live pipeline)."""
+        from kural.urgency import apply_rules  # imported here: urgency loads its rule tables
+        preds = _predict_from_features(self.dept_model, self.urgency_model, vectors)
+        for text, pred in zip(texts, preds):
+            result = apply_rules(text, pred["department"], pred["urgency"])
+            pred["model_urgency"] = pred["urgency"]  # what the classifier alone said
+            pred["urgency"] = result["level"]  # final level: never lower than the model's
+            pred["urgency_reason"] = result["reason"]
+        return preds
+
+
+# Later: "translate" is added here, one class each.
+SETUPS = {"tfidf": TfidfLR, "minilm": MiniLMLR, "e5": E5LR, "e5_rules": E5Rules}
