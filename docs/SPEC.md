@@ -54,7 +54,7 @@ Files: `data/generated/petitions.jsonl` (generator, seeded), `data/test_handwrit
 6. Submission package: README, architecture diagram, one-page summary, final deck and backup video.
 
 ## Stretch (only after MVP step 6 is safe)
-Ward hotspot map (cheapest: uses the ward field we already have) · voice input (AI4Bharat speech-to-text) · status updates. Pick at most one.
+Chosen (D19): photo/scan input via offline OCR, Tamil + English, printed text only, after MVP step 4, 2-hour cap. Not doing: ward map, voice input, status updates.
 
 ## OPEN questions (the user or planner must settle these before building)
 - SETTLED-1 (D11): checkpoint 17 Dec 18:00 IST, final 18 Dec 12:00 IST.

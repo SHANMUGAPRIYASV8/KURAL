@@ -1,4 +1,8 @@
-"""Convert the humans' filled data/test_template.csv into data/test_handwritten.jsonl."""
+"""Convert the humans' filled data/test_template.csv into data/test_handwritten.jsonl.
+
+The how_written column records honestly how each petition was made (docs/TEST_PROMPTS.md):
+human -> "handwritten" (typed by a teammate, no AI), ai_edited -> "ai_edited", ai -> "ai_drafted".
+We report accuracy on all rows and on "handwritten" rows alone."""
 import csv
 import sys
 
@@ -6,12 +10,19 @@ from kural.config import DATA_DIR
 from kural.schema import Petition, save_jsonl
 
 
+HOW_WRITTEN = {"human": "handwritten", "ai_edited": "ai_edited", "ai": "ai_drafted"}
+
+
 def convert(csv_path, out_path) -> int:
     records = []
-    with open(csv_path, encoding="utf-8", newline="") as f:
+    # utf-8-sig also strips the invisible BOM that Excel's "CSV UTF-8" export adds.
+    with open(csv_path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             if row["id"].startswith("EXAMPLE"):
                 continue  # template examples are not real test data
+            how = (row.get("how_written") or "").strip().lower()
+            if how not in HOW_WRITTEN:
+                raise ValueError(f"{row['id']}: how_written must be human, ai_edited or ai, got {how!r}")
             records.append(Petition(
                 id=row["id"].strip(),
                 text=row["text"].strip(),
@@ -20,7 +31,7 @@ def convert(csv_path, out_path) -> int:
                 urgency=row["urgency"].strip(),
                 ward=row["ward"].strip(),
                 dup_of=row["dup_of"].strip() or None,
-                source="handwritten",
+                source=HOW_WRITTEN[how],
             ))
     save_jsonl(records, out_path)  # validates labels
     return len(records)

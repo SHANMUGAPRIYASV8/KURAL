@@ -16,7 +16,7 @@ class Petition:
     urgency: str  # one of URGENCY
     ward: str  # "W01".."W20"
     dup_of: Optional[str]  # id of the earlier petition this repeats, or None
-    source: str  # "generated" or "handwritten"
+    source: str  # "generated", or for test rows how they were made: "handwritten", "ai_edited", "ai_drafted"
 
 
 def validate(p: Petition) -> None:
@@ -25,7 +25,7 @@ def validate(p: Petition) -> None:
         ("language", p.language, LANGUAGES),
         ("department", p.department, DEPARTMENTS),
         ("urgency", p.urgency, URGENCY),
-        ("source", p.source, ["generated", "handwritten"]),
+        ("source", p.source, ["generated", "handwritten", "ai_edited", "ai_drafted"]),
     ]
     for field, value, allowed in checks:
         if value not in allowed:

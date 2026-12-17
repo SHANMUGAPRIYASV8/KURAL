@@ -4,14 +4,18 @@
 > **Cap:** 320 lines.
 
 ## Read this first (for the writers, 5 minutes)
-1. **Use ChatGPT or Gemini, not Claude.** Our training data was written with Claude; a different AI writes differently, so the test is fairer. Open a **new chat** for each prompt.
-2. Copy ONE whole prompt below (everything inside the grey box), paste it, send. It returns a table of 20 petitions.
-3. **Read every row like a clerk would.** If it doesn't sound like a real person, rewrite it in your own words. Tamil and Tanglish rows must be checked by someone who speaks Tamil; Hindi rows by someone who reads Hindi.
-4. **Check the labels.** If you disagree with the department or urgency, use the definitions in the prompt; your label wins over the AI's.
-5. **Write at least 5 of the 20 yourself, without AI** (replace 5 of the AI rows with your own petitions on the same slot). These "human" rows are our strongest evidence.
-6. Fill the `how_written` column honestly for every row: `human` (you wrote it), `ai_edited` (AI draft you changed), `ai` (AI draft unchanged). We report accuracy on the human rows separately, so honesty here costs nothing.
-7. Copy the table into the team Google Sheet (columns: `id, text, language, department, urgency, ward, dup_of, writer_initials, how_written, notes`), then File → Download → CSV, and send it to the build laptop as `data/test_template.csv`.
-8. **After you send it, never change it,** and don't show these petitions to any AI we use for building. A test the model has seen is no test.
+**"Hand-written" here means typed on a computer or phone by a teammate, NOT on paper and NOT by an AI.** Petitions written by a person are what make our accuracy believable (deck promise, D6).
+
+**Best way (no AI), about 1 hour for 20:** open the prompt for your language below and use only its 20-row slot list as a checklist. For each slot, write the petition yourself, the way someone you know would write it. Base them on real kinds of problems you have seen in your area or in the news, but **in your own words, with no real names, phone numbers or addresses**. Copying real petitions or news text is not allowed: real citizen data is banned by the event rules.
+
+**If you do use AI:** use ChatGPT or Gemini (not Claude, which wrote our training data), a new chat per prompt, paste the whole prompt, then read and fix every row. Write at least 5 of the 20 yourself anyway.
+
+**Rules either way:**
+1. Read every row like a clerk would. If it doesn't sound like a real person, rewrite it. Tamil and Tanglish rows are checked by a Tamil speaker, Hindi rows by someone who reads Hindi.
+2. Check the labels with the definitions in the prompt. Your label wins over the AI's.
+3. Fill `how_written` honestly for every row: `human` (you wrote it), `ai_edited` (AI draft you changed), `ai` (AI draft unchanged). We report accuracy on the human rows separately, so honesty costs nothing.
+4. **File format:** one shared Google Sheet with exactly these columns in this order: `id, text, language, department, urgency, ward, dup_of, writer_initials, how_written, notes`. One petition per row, the whole petition in the `text` cell. When done: File → Download → **Comma-separated values (.csv)**. (Google Sheets saves Tamil and Hindi correctly. If you use Excel, choose "CSV UTF-8", or Tamil turns into ????.) Send that one file; it goes in the repo as `data/test_template.csv`.
+5. After you send it, never change it, and don't show these petitions to any AI we use for building. A test the model has seen is no test.
 
 ## Prompt 1: English
 ```text

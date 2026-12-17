@@ -1,3 +1,3 @@
-id,text,language,department,urgency,ward,dup_of,writer_initials
-EXAMPLE-1,There has been no water supply in our street for three days.,en,water_supply,High,W05,,XX
-EXAMPLE-2,Theru vilakku romba naala erila. Please fix it.,tanglish,electricity,Normal,W12,,XX
+id,text,language,department,urgency,ward,dup_of,writer_initials,how_written,notes
+EXAMPLE-1,There has been no water supply in our street for three days.,en,water_supply,High,W05,,XX,human,example row: delete or leave; it is skipped
+EXAMPLE-2,Theru vilakku romba naala erila. Please fix it.,tanglish,electricity,Normal,W12,,XX,human,example row
