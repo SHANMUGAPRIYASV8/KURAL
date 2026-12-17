@@ -29,6 +29,15 @@ TEST_FILE = DATA_DIR / "test_handwritten.jsonl"
 RESULTS_DIR = REPO_ROOT / "results"
 
 
+def _repo_relative(path) -> str:
+    """Return path relative to the repo root when it is inside the repo, else just the file name."""
+    p = Path(path).resolve()
+    try:
+        return str(p.relative_to(REPO_ROOT))
+    except ValueError:
+        return p.name
+
+
 # ---------------------------------------------------------------- splitting
 
 def split_val(records: list[Petition], seed: int = SEED, frac: float = VAL_FRACTION):
@@ -193,7 +202,8 @@ def write_results(metrics: dict, setup_name: str, split: str, train_path, seed: 
         "split": split,
         "timestamp": now.isoformat(timespec="seconds"),
         "git_commit": git_commit(),
-        "generator_file": str(Path(train_path)),
+        # Path relative to the repo, so the public results file holds no home-folder path.
+        "generator_file": _repo_relative(train_path),
         "generator_sha256": sha256_of(train_path),
         "seed": seed,
         "sklearn_version": sklearn.__version__,
