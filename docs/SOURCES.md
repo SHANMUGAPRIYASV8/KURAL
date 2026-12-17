@@ -15,23 +15,26 @@
 ## Models and libraries
 | Item | Use | Licence |
 |---|---|---|
-| intfloat/multilingual-e5-base | Main embedder | MIT, TODO(verify) |
-| sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Baseline embedder | Apache-2.0, TODO(verify) |
-| ai4bharat IndicTrans2 distilled 200M | Translate-first ablation | MIT, TODO(verify) |
-| mlx-community/gemma-3-4b-it-4bit (Google Gemma 3 4B, 4-bit MLX conversion) via `mlx-lm` (D21) | One-line English summaries | ASSUMPTION: Gemma Terms of Use; TODO(verify) on the model card |
-| mlx-lm, mlx | Running the summary model on Apple Silicon | TODO(verify) |
+| intfloat/multilingual-e5-base | Main embedder | MIT, read from the cached model card (`license:` field) or the installed package's metadata on 17 Dec |
+| sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Baseline embedder | Apache-2.0, same check |
+| ai4bharat IndicTrans2 distilled 200M | Planned for the translate-first ablation; NOT used: the model is gated on Hugging Face (login + terms), so Gemma 3 4B translates instead (T19) | Not downloaded, not used |
+| mlx-community/gemma-3-4b-it-4bit (Google Gemma 3 4B, 4-bit MLX conversion) via `mlx-lm` (D21) | One-line English summaries, and the translator in the translate-first ablation | Gemma Terms of Use: the cached model card says `license: gemma` |
+| mlx-lm, mlx | Running the summary model on Apple Silicon | MIT, MIT (package metadata) |
+| mlx-community/Qwen2.5-1.5B-Instruct-4bit | Compared against Gemma for summaries (D21), not shipped in the demo | Apache-2.0 (model card) |
 | EasyOCR 1.7.2 (`easyocr`, D19) and its Tamil model `tamil.pth` + CRAFT detector `craft_mlt_25k.pth` (downloaded by `scripts/prefetch_models.py` into `.cache/easyocr`) | Offline OCR of PRINTED Tamil + English petitions | Library: Apache-2.0, read from the installed package's METADATA. Model files: TODO(verify) (the EasyOCR repo is Apache-2.0; the model files' own terms were not checked) |
-| Pillow (renders test images), opencv-python-headless, scikit-image and other EasyOCR dependencies | OCR support | TODO(verify) |
+| Pillow (renders test images), opencv-python-headless, scikit-image, PyTorch (EasyOCR and sentence-transformers run on it) | OCR and embedding support | MIT-CMU, Apache-2.0, BSD, BSD-style (package metadata) |
 | macOS system fonts Arial and Tamil Sangam MN (used only to render OCR test images; fonts are not shipped in the repo) | `scripts/render_petitions.py` | Apple system fonts; the rendered PNGs are generated test images, not distributed fonts |
-| scikit-learn, FAISS, FastAPI, Streamlit | Core libraries | BSD-3, MIT, MIT, Apache-2.0, TODO(verify) |
+| scikit-learn, FAISS (faiss-cpu), FastAPI, Streamlit, sentence-transformers, uvicorn | Core libraries | BSD-3-Clause, MIT, MIT, Apache-2.0, Apache-2.0, BSD-3-Clause (package metadata) |
 
 ## Datasets
 | Dataset | Origin | Licence |
 |---|---|---|
 | Synthetic petitions (`data/generated/`) | Our seeded generator | Ours (MIT, repo licence) |
-| Hand-written test set (`data/test_handwritten.jsonl`) | Written by Team STARK | Ours |
+| Test set (`data/test_handwritten.jsonl`) | Written by Team STARK; each row records `how_written` (human / ai_edited / ai, D17, D26) | Ours |
 
 ## AI assistants used
 | Tool | Used for |
 |---|---|
 | Claude Code (Opus 5.5 planner; Sonnet and Haiku builders) | Problem choice, deck, doc system, code scaffolding, first drafts of templates. The team reviewed all of it. |
+| ChatGPT / Gemini (teammates' choice, per `docs/TEST_PROMPTS.md`) | Drafting test petitions; only rows marked `ai` or `ai_edited` |
+| Google Translate | Hindi test rows when no Hindi speaker wrote them (D26) |
