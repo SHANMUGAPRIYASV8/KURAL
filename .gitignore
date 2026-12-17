@@ -225,3 +225,6 @@ __marimo__/
 # Kural runtime files: the clerk queue and the override log (masked text only, but still local data)
 data/overrides.jsonl
 data/queue.jsonl
+
+# Kural: backups of the override log made by "Clear demo queue"
+data/*.bak

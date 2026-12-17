@@ -1,0 +1,7 @@
+volunteer,set,method (hand/kural),order (1st/2nd),start_time,end_time,minutes,wrong_departments,wrong_urgencies,notes
+V1,A,hand,1st,,,,,,
+V1,B,kural,2nd,,,,,,
+V2,A,kural,1st,,,,,,
+V2,B,hand,2nd,,,,,,
+V3,B,hand,1st,,,,,,
+V3,A,kural,2nd,,,,,,
