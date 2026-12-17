@@ -1,0 +1,249 @@
+{
+  "setup": "tfidf",
+  "split": "test",
+  "timestamp": "2026-12-17T21:15:27",
+  "git_commit": "89af3c2",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_handwritten.jsonl",
+  "test_file_sha256": "323beb95611075a7807f4b9cf2c19d2c96472aa6a006f54a516b8614c6a1e683",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.7702841671785771,
+  "urgency_macro_f1": 0.6145833333333334,
+  "critical_recall": 0.5263157894736842,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.7880952380952381,
+      "urgency_macro_f1": 0.3637566137566138,
+      "critical_recall": 0.16666666666666666,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.8303854875283446,
+      "urgency_macro_f1": 0.7241758241758243,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.7510204081632653,
+      "urgency_macro_f1": 0.5145969498910675,
+      "critical_recall": 0.25,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.6768707482993197,
+      "urgency_macro_f1": 0.7486443381180222,
+      "critical_recall": 1.0,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      6,
+      0,
+      1,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      0,
+      13,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      2,
+      0,
+      8,
+      1,
+      2,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "EN-08",
+      "style": "en",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.2241224646904141,
+      "text": "The big drain beside the ground where our children play has no lid, and yesterda"
+    },
+    {
+      "id": "EN-06",
+      "style": "en",
+      "true": "police",
+      "predicted": "revenue",
+      "confidence": 0.22912677380328092,
+      "text": "My name is Meena and I am writing this for my daughter Divya, because her hands "
+    },
+    {
+      "id": "TA-14",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.23085638934775607,
+      "text": "வார்டு W17-ல எங்க தெருவுக்குப் பேரு இருக்கா இல்லையான்னே தெரியாத அளவுக்குத் தெருப"
+    },
+    {
+      "id": "TM-07",
+      "style": "ta_mixed",
+      "true": "sanitation",
+      "predicted": "police",
+      "confidence": 0.2738502176821946,
+      "text": "மதிப்பிற்குரியவர்களுக்கு,\n\nஎங்க தெருவுல தினமும் குப்பையை வெளியில போட்டு எரிக்கிற"
+    },
+    {
+      "id": "TM-04",
+      "style": "ta_mixed",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.2783515597437076,
+      "text": "அதிகாரி அவர்களுக்கு,\n\nமூணு நாளைக்கு முன்னாடி எங்க தெரு குழாய்ல தண்ணி கலங்கலா, ஒர"
+    },
+    {
+      "id": "HI-06",
+      "style": "hi",
+      "true": "sanitation",
+      "predicted": "roads",
+      "confidence": 0.28019121968355454,
+      "text": "प्रेषक (From):\nकार्तिक सुब्रमण्यन\nनंबर 14, अन्ना सलाई, वार्ड W18\nपुदुचेरी – 6050"
+    },
+    {
+      "id": "EN-03",
+      "style": "en",
+      "true": "sanitation",
+      "predicted": "health",
+      "confidence": 0.2911652834483932,
+      "text": "WE REQUEST A NEW BIN AT T.NAGAR BUS DEPOT THE NEARBY ONE IS 2KM AWAY OUR APARTME"
+    },
+    {
+      "id": "TM-06",
+      "style": "ta_mixed",
+      "true": "roads",
+      "predicted": "sanitation",
+      "confidence": 0.30207512255253854,
+      "text": "வணக்கம் சார்,\n\nபுயல் அடிச்சதுல ஒரு பெரிய மரம் ரோடு முழுக்க குறுக்கா விழுந்து கிட"
+    },
+    {
+      "id": "TM-03",
+      "style": "ta_mixed",
+      "true": "sanitation",
+      "predicted": "roads",
+      "confidence": 0.3333310414974991,
+      "text": "புயலுக்குப் பிறகு ஒரு பெரிய மரம் சாலையை முழுவதும் அடைத்து விழுந்துள்ளது. அருகிலே"
+    },
+    {
+      "id": "TM-15",
+      "style": "ta_mixed",
+      "true": "sanitation",
+      "predicted": "police",
+      "confidence": 0.3795220726947971,
+      "text": "அன்புடையீர்,\n\nஎங்க ஏரியாவுல இருக்கிற public toilet சரியா சுத்தம் பண்ணாம இருக்கு."
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 0.2857843748643063,
+  "predict_ms_single_median": 0.5660415044985712,
+  "predict_ms_single_p95": 0.8658664592076093,
+  "predict_ms_single_n": 50,
+  "embedding_device": null,
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {},
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.3,
+  "dup_test_config_file": "dup_config_aidev_20261217-1950.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 17,
+    "precision": 1.0,
+    "recall": 0.22727272727272727,
+    "f1": 0.37037037037037035,
+    "n_true_pairs": 22,
+    "n_returned": 5,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.1111111111111111,
+    "recall_same": 0.75
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

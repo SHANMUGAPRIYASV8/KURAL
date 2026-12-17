@@ -1,0 +1,249 @@
+{
+  "setup": "minilm",
+  "split": "test",
+  "timestamp": "2026-12-17T21:15:37",
+  "git_commit": "89af3c2",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_handwritten.jsonl",
+  "test_file_sha256": "323beb95611075a7807f4b9cf2c19d2c96472aa6a006f54a516b8614c6a1e683",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.6585207362297145,
+  "urgency_macro_f1": 0.4351282051282051,
+  "critical_recall": 0.21052631578947367,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.7404761904761905,
+      "urgency_macro_f1": 0.3255360623781676,
+      "critical_recall": 0.3333333333333333,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.36734693877551017,
+      "urgency_macro_f1": 0.5384615384615384,
+      "critical_recall": 0.25,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.8317460317460317,
+      "urgency_macro_f1": 0.5066666666666667,
+      "critical_recall": 0.25,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.6006802721088434,
+      "urgency_macro_f1": 0.35327635327635326,
+      "critical_recall": 0.0,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      4,
+      1,
+      3,
+      2,
+      1,
+      0,
+      3
+    ],
+    [
+      0,
+      6,
+      1,
+      0,
+      1,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      13,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      11,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      9,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      1,
+      1,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      6
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TM-12",
+      "style": "ta_mixed",
+      "true": "water_supply",
+      "predicted": "roads",
+      "confidence": 0.18700523595822577,
+      "text": "வணக்கம்,\n\nபுதுசா connection வேணும்னு சில நாளுக்கு முன்னாடி apply பண்ணியிருந்தேன்"
+    },
+    {
+      "id": "TA-01",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "revenue",
+      "confidence": 0.19145650203007714,
+      "text": "வணக்கம்,\n\nஅரசுப் பள்ளிக்குப் பின்னால இருக்கிற தெருவில இருந்து எழுதுறேன். கிட்டத்"
+    },
+    {
+      "id": "TA-02",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "revenue",
+      "confidence": 0.21849167650283832,
+      "text": "ஐயா,\n\nநேத்து ராத்திரி பெய்த மழைக்கு அப்புறம்,  காய்கறிச் சந்தை பக்கத்துல ஒரு மின"
+    },
+    {
+      "id": "TA-04",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "revenue",
+      "confidence": 0.23317427642949934,
+      "text": "வார்டு W07 பகுதியில் வசிக்கும் மக்களின் சார்பாக, எங்கள் பகுதியில் ஏற்பட்டுள்ள கு"
+    },
+    {
+      "id": "TM-08",
+      "style": "ta_mixed",
+      "true": "police",
+      "predicted": "health",
+      "confidence": 0.2474955850751989,
+      "text": "சார்,\n\nநேத்து ராத்திரி எங்க தெருவுல சிலர் கத்தி, கம்பு எல்லாம் வச்சுக்கிட்டு சண்"
+    },
+    {
+      "id": "TM-11",
+      "style": "ta_mixed",
+      "true": "revenue",
+      "predicted": "health",
+      "confidence": 0.26176121581294304,
+      "text": "மாண்புமிகு வட்டாட்சியர் அவர்களுக்கு,\n\nதங்களுடைய பொன்னான நேரத்தில் சிறிது ஒதுக்கி"
+    },
+    {
+      "id": "TA-15",
+      "style": "ta",
+      "true": "health",
+      "predicted": "electricity",
+      "confidence": 0.2715252947924792,
+      "text": "வார்டு W08-ல சாயங்காலம் ஆனா கொசுத் தொல்லை கொஞ்சம் அதிகமா இருக்குங்க, இப்போதைக்கு"
+    },
+    {
+      "id": "TA-20",
+      "style": "ta",
+      "true": "sanitation",
+      "predicted": "health",
+      "confidence": 0.2804681076612994,
+      "text": "எங்க வார்டு W17 தெருவுல நேத்துல இருந்து சாக்கடை அடைச்சுட்டு கழிவுநீர் எல்லா வீட்"
+    },
+    {
+      "id": "TA-09",
+      "style": "ta",
+      "true": "police",
+      "predicted": "roads",
+      "confidence": 0.28657219955312097,
+      "text": "எங்கள் W18 வார்டு மாரியம்மன் கோவில் தெருவில் கடந்த இரண்டு வாரங்களில் மட்டும் மூன"
+    },
+    {
+      "id": "TA-12",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "electricity",
+      "confidence": 0.32956795519835186,
+      "text": "மதிப்பிற்குரிய நகராட்சி ஆணையர் அவர்களுக்கு, வணக்கம். நான் W06 வார்டு நேரு நகர் ப"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 9.329010936198756,
+  "predict_ms_single_median": 16.023103962652385,
+  "predict_ms_single_p95": 19.113585201557722,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {},
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.3,
+  "dup_test_config_file": "dup_config_aidev_20261217-1950.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 4,
+    "fp": 5,
+    "fn": 18,
+    "precision": 0.4444444444444444,
+    "recall": 0.18181818181818182,
+    "f1": 0.2580645161290322,
+    "n_true_pairs": 22,
+    "n_returned": 9,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.05555555555555555,
+    "recall_same": 0.75
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

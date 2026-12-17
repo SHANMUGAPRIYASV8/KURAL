@@ -3,7 +3,7 @@ Kural (குரல், "voice") is offline AI triage for citizen petitions. It 
 
 Team STARK · HackNorth Polar Edition 2026 · Problem 1.3 Petition Triage Engine
 
-> **Status (17 Dec, evening):** the pipeline, API, clerk dashboard, urgency rules, OCR input and evaluation harness run. Numbers so far are on synthetic data and on an 80-petition AI-drafted set (first run clean, later used for fixes, see `docs/EVAL.md`); final results on our hand-written test set go in `docs/EVAL.md`. Telugu is not claimed yet (see `docs/DECISIONS.md` D10).
+> **Status (17 Dec, evening):** the pipeline, API, clerk dashboard, urgency rules, OCR input and evaluation harness run. Results on the team's 80-petition test set (en / ta / hi / Tamil mixed with English) are in `docs/EVAL.md`: department F1 0.90, Critical recall 0.89 with the live setup. Some test rows were written with AI help and AI use was not recorded per row, so we do not call the set hand-written. Telugu is not claimed yet (see `docs/DECISIONS.md` D10).
 
 ## How it works
 ```mermaid
@@ -70,5 +70,6 @@ Then turn Wi-Fi OFF and run `uv run streamlit run src/kural/dashboard.py`. Click
 
 ## Data and honesty
 - Training data is synthetic, from a seeded generator (`src/kural/generate.py`). No real citizen data is used anywhere (event rule).
-- The test set is written by teammates; each row records whether it was written by a person or drafted with AI (`docs/TEST_PROMPTS.md`, D17), and accuracy is reported for both.
+- Test set: 80 petitions written by teammates and never used in training or tuning. Some were written with AI help and this was not recorded per row, so we report them as team-written, not hand-written (D30). Phone and ID numbers are masked.
+- A second set of 80 petitions drafted by an outside AI chatbot from our prompts was scored once untouched, then used to fix urgency wording and the duplicate threshold; its later numbers are in-sample and labelled so (D27).
 - Models, libraries, datasets and AI assistants used are listed with licences in `docs/SOURCES.md`.

@@ -3,7 +3,7 @@
 
 ## Data splits
 - **Train/validation:** generator output only (seeded; note the seed here). Validation is used for thresholds (confidence, duplicate similarity).
-- **Test:** the 80 hand-written petitions (20 per style: en, ta, hi, ta_mixed; D22 replaced tanglish with ta_mixed) plus an optional Telugu slice (D10), stored in `data/test_handwritten.jsonl`. Freeze it before training. Never use it for tuning. Run it once per reported setup.
+- **Test:** the 80 team-written petitions (20 per style: en, ta, hi, ta_mixed; D22 replaced tanglish with ta_mixed), stored in `data/test_handwritten.jsonl` (file name kept from the plan; every row is `team_unknown`, see Results: AI use was not recorded, so no row is claimed as hand-written). Telugu was not written (D10).
 - Planted duplicates: 40 pairs (15 cross-language) in the generator set, plus any pairs the test writers add on purpose (record how many).
 
 ## Metrics
@@ -60,24 +60,35 @@ End-to-end with hybrid + summary (M3 Pro, 40 dev petitions, 17 Dec 20:12): media
 Handwriting reader (D29, Gemma 3 4B vision, M3 Pro): a 5-line English petition rendered in a handwriting-style font (Bradley Hand, not real ink) came back word-perfect in 3.3–5.5 s; load from `.cache` 4.9 s. A printed Tamil image read by the same model came back with most words wrong, so Tamil stays with EasyOCR (printed only). Real handwritten photos: not measured yet.
 
 ## Results (fill only from `eval` runs; record date, commit and seed)
-### Ablation (deck slide 8)
-| Setup | Dept F1 | Critical recall | Dup F1 | Run |
-|---|---|---|---|---|
-| TF-IDF + LR (baseline) | — | — | — | — |
-| MiniLM + LR | — | — | — | — |
-| e5 + LR | — | — | — | — |
-| e5 + LR + urgency rules | — | — | — | — |
-| Translate-first (Gemma 3 4B; IndicTrans2 is gated) | — | — | — | — |
+Team test set: 80 petitions (20 each en / ta / hi / ta_mixed) written by Team STARK in the shared sheet, labels = the planned slots (none changed), never used in training or for any choice. **`how_written` was not recorded**, and the team says some rows were written with AI help, so every row is `team_unknown` and NO row is claimed as hand-written; the human-only slice is empty. No row copies the AI-drafted set (highest text similarity 0.48). Phone / ID numbers were masked before storing (17 rows). One run per setup, 17 Dec 21:15–21:28, commit 89af3c2, seed 42; everything (D27 urgency wording, duplicate threshold 0.30, D28 0.60 line) was fixed before this run. Files: `results/*_test_20261217-21*.json`. Critical petitions: 19.
 
-### Per language (best setup)
+### Ablation (deck slide 8)
+| Setup | Dept F1 (en / ta / hi / ta_mixed / all) | Urgency F1 | Critical recall | Dup P / R / F1 | Median / p95 ms* |
+|---|---|---|---|---|---|
+| TF-IDF + LR (baseline) | 0.79 / 0.83 / 0.75 / 0.68 / 0.77 | 0.61 | 0.53 | 1.00 / 0.23 / 0.37 | 1 / 1 |
+| MiniLM + LR | 0.74 / 0.37 / 0.83 / 0.60 / 0.66 | 0.44 | 0.21 | 0.44 / 0.18 / 0.26 | 16 / 19 |
+| e5 + LR | 0.79 / 0.75 / 1.00 / 0.84 / 0.87 | 0.64 | 0.58 | 1.00 / 0.27 / 0.43 | 23 / 32 |
+| e5 + LR + urgency rules | 0.79 / 0.75 / 1.00 / 0.84 / 0.87 | 0.73 | 0.89 | 1.00 / 0.27 / 0.43 | 24 / 38 |
+| **Hybrid (live): e5 + rules, translate when unsure (D28)** | 0.85 / 0.82 / 1.00 / 0.89 / **0.90** | 0.73 | **0.89** | 1.00 / 0.27 / 0.43 | 29 / 2819 |
+| Translate-first (Gemma 3 4B; IndicTrans2 is gated) | 0.85 / 0.82 / 1.00 / 0.89 / 0.90 | 0.70 | 0.53 | 1.00 / 0.41 / 0.58 | 2464 / 6772 |
+
+*Classification only, no summary, M3 Pro, while other GPU work (LM Studio, other runs) was active on the same Mac: treat as upper bounds; the demo Air is measured separately.
+
+### Per language (hybrid, the live setup)
 | Style | Dept F1 | Critical recall | n |
 |---|---|---|---|
-| en | — | — | 20 |
-| ta | — | — | 20 |
-| hi | — | — | 20 |
-| ta_mixed (Tamil + English words) | — | — | 20 |
+| en | 0.85 | 1.00 | 20 |
+| ta | 0.82 | 1.00 | 20 |
+| hi | 1.00 | 0.75 | 20 |
+| ta_mixed (Tamil + English words) | 0.89 | 0.80 | 20 |
 | tanglish (not human-tested, D22) | dev only | — | 0 |
-| te (optional, D10) | — | — | 0 until written |
+| te (optional, D10) | — | — | 0 (not written) |
+
+What the team set shows:
+- The urgency rules are the biggest single gain: Critical recall 0.58 → 0.89 (11 → 17 of 19). Translate-first catches only 0.53.
+- Hybrid = translate-first on department (0.90) while keeping the rules' Critical recall, at a median of tens of ms instead of 2.5 s.
+- Duplicates are the weak output: precision 1.00 but recall 0.27. Diagnosis (analysis only, nothing tuned): true pairs median similarity 0.26 (min 0.00), same-ward non-duplicates p95 0.40, max 0.57, so no threshold separates them. Different writers of the same incident named different places, landmarks and added From/To headers. Text similarity alone cannot link such duplicates; matching the area name (future work) would.
+- A real cursive handwritten letter (photo, pink ink) read by the D29 reader in 10 s: about 5 wrong or missing words of ~110 by our own reading ("I am" → "Jam", "noise" → "more"); triage gave police (correct) but High, because "SKS school" fired the vulnerable-person modifier (M2). Removing school/hospital from M2 changed little on the dev sets (1 fewer false raise), so M2 stays; over-raising Normal → High is a known weakness (13 Normal rows raised on the AI-drafted set).
 
 ### Clerk timing test
 Protocol: 3 volunteers, 20 petitions each, by hand and then with Kural (swap the order for half the volunteers). Record minutes and routing errors. Result: —

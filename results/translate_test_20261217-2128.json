@@ -1,0 +1,233 @@
+{
+  "setup": "translate",
+  "split": "test",
+  "timestamp": "2026-12-17T21:28:20",
+  "git_commit": "89af3c2",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_handwritten.jsonl",
+  "test_file_sha256": "323beb95611075a7807f4b9cf2c19d2c96472aa6a006f54a516b8614c6a1e683",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.8963747628512991,
+  "urgency_macro_f1": 0.6968357723074705,
+  "critical_recall": 0.5263157894736842,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.8499999999999999,
+      "urgency_macro_f1": 0.6333333333333333,
+      "critical_recall": 0.5,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.8222222222222221,
+      "urgency_macro_f1": 0.794973544973545,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.6793650793650793,
+      "critical_recall": 0.5,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.893877551020408,
+      "urgency_macro_f1": 0.6640211640211641,
+      "critical_recall": 0.4,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      12,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      8,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      14,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      12,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TM-03",
+      "style": "ta_mixed",
+      "true": "sanitation",
+      "predicted": "roads",
+      "confidence": 0.35358601921512905,
+      "text": "புயலுக்குப் பிறகு ஒரு பெரிய மரம் சாலையை முழுவதும் அடைத்து விழுந்துள்ளது. அருகிலே"
+    },
+    {
+      "id": "TA-14",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.3658060003344043,
+      "text": "வார்டு W17-ல எங்க தெருவுக்குப் பேரு இருக்கா இல்லையான்னே தெரியாத அளவுக்குத் தெருப"
+    },
+    {
+      "id": "TA-10",
+      "style": "ta",
+      "true": "revenue",
+      "predicted": "water_supply",
+      "confidence": 0.44594036942436505,
+      "text": "ஐயா, கனமழையால் எங்கள் W14 வார்டு தாழ்வான பகுதியில் உள்ள வீடுகளுக்குள் இடுப்பளவு "
+    },
+    {
+      "id": "TA-13",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "revenue",
+      "confidence": 0.46280629285340535,
+      "text": "வார்டு W13-ல எங்க வீட்டு வாசல் சுவர் இடிச்சு புதுசா காம்பவுண்ட் கட்டுறதால பழைய E"
+    },
+    {
+      "id": "EN-03",
+      "style": "en",
+      "true": "sanitation",
+      "predicted": "revenue",
+      "confidence": 0.48550708165379325,
+      "text": "WE REQUEST A NEW BIN AT T.NAGAR BUS DEPOT THE NEARBY ONE IS 2KM AWAY OUR APARTME"
+    },
+    {
+      "id": "EN-04",
+      "style": "en",
+      "true": "roads",
+      "predicted": "health",
+      "confidence": 0.547208018270644,
+      "text": "IM PRIYA WORKING AT TIDEL PARK IN COIMBATORE, I TRAVEL THROUGH GKP BYPASS IN NIG"
+    },
+    {
+      "id": "EN-08",
+      "style": "en",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.7597215209315517,
+      "text": "The big drain beside the ground where our children play has no lid, and yesterda"
+    },
+    {
+      "id": "TM-12",
+      "style": "ta_mixed",
+      "true": "water_supply",
+      "predicted": "revenue",
+      "confidence": 0.8695659941150222,
+      "text": "வணக்கம்,\n\nபுதுசா connection வேணும்னு சில நாளுக்கு முன்னாடி apply பண்ணியிருந்தேன்"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 3178.947911449359,
+  "predict_ms_single_median": 2463.887646503281,
+  "predict_ms_single_p95": 6771.556181414051,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {},
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.3,
+  "dup_test_config_file": "dup_config_aidev_20261217-1950.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 13,
+    "precision": 1.0,
+    "recall": 0.4090909090909091,
+    "f1": 0.5806451612903226,
+    "n_true_pairs": 22,
+    "n_returned": 9,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.3888888888888889,
+    "recall_same": 0.5
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

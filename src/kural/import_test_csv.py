@@ -6,11 +6,14 @@ We report accuracy on all rows and on "handwritten" rows alone."""
 import csv
 import sys
 
+from kural.clean import mask_pii
 from kural.config import DATA_DIR
 from kural.schema import Petition, save_jsonl
 
 
-HOW_WRITTEN = {"human": "handwritten", "ai_edited": "ai_edited", "ai": "ai_drafted"}
+# "unknown": the writer did not record it. Such rows are never counted as hand-written.
+HOW_WRITTEN = {"human": "handwritten", "ai_edited": "ai_edited", "ai": "ai_drafted",
+               "unknown": "team_unknown"}
 
 
 def convert(csv_path, out_path) -> int:
@@ -26,10 +29,11 @@ def convert(csv_path, out_path) -> int:
                 continue
             how = (row.get("how_written") or "").strip().lower()
             if how not in HOW_WRITTEN:
-                raise ValueError(f"{row['id']}: how_written must be human, ai_edited or ai, got {how!r}")
+                raise ValueError(f"{row['id']}: how_written must be human, ai_edited, ai or unknown, got {how!r}")
             records.append(Petition(
                 id=row["id"].strip(),
-                text=row["text"].strip(),
+                # Phone / Aadhaar numbers are masked before the text is stored in the repo.
+                text=mask_pii(row["text"].strip()),
                 language=row["language"].strip(),
                 department=row["department"].strip(),
                 urgency=row["urgency"].strip(),

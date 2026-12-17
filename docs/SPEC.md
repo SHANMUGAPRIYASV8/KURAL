@@ -11,7 +11,7 @@ These are commitments the judges have seen. Each one must exist at the end, or b
 6. Masking of phone and Aadhaar-like numbers before anything is stored.
 7. Fully offline and local: no petition text goes to an outside API.
 8. Seeded generator: about 400 synthetic petitions, 4 core language styles (EN, TA, HI, Tanglish) plus Telugu if D10's condition is met, 40 planted duplicate pairs (15 of them cross-language).
-9. 80 hand-written test petitions, written by a teammate and never used in training.
+9. 80 test petitions written by the team (AI use per row recorded where known, D17) and never used in training.
 10. An ablation table: TF-IDF+LR, MiniLM+LR, e5+LR, e5+LR+urgency rules, and translate-first (IndicTrans2). Columns: Dept F1, Critical recall, Duplicate F1.
 11. A per-language report, a confusion matrix and 10 analysed failure cases.
 12. A clerk timing test: 3 volunteers route 20 petitions by hand, then with Kural.
