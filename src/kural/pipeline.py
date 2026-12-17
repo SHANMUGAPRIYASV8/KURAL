@@ -19,7 +19,7 @@ import numpy as np
 
 from kural.clean import detect_language, mask_pii
 from kural.config import CACHE_DIR, DATA_DIR, DEPARTMENTS, E5_MODEL, REPO_ROOT, URGENCY
-from kural.duplicates import DuplicateFinder
+from kural.duplicates import DUP_MODES, DuplicateFinder
 from kural.models import E5Rules
 from kural.schema import Petition, load_jsonl
 from kural.summary import summarise
@@ -30,9 +30,12 @@ from kural.summary import summarise
 CONF_THRESHOLD = 0.5  # below this top-department probability, a clerk should check
 TOP2_THRESHOLD = 0.3  # second department at or above this probability: likely two problems
 
-# Duplicate similarity threshold used only when no results/e5_val_*.json has one.
-# ASSUMPTION: 0.85 is a guess for e5 cosine similarity; the tuned value comes from eval.
-DEFAULT_DUP_THRESHOLD = 0.85
+# Duplicate search mode and threshold used only when no results/e5_val_*.json has them.
+# ASSUMPTION: same ward + language centering (D20) with a centered-cosine threshold of 0.30,
+# read off the planner's check (true cross pairs median 0.43, same-ward non-duplicates p95 0.19);
+# the tuned values come from eval (dup_mode, dup_threshold).
+DEFAULT_DUP_MODE = "same_ward_centered"
+DEFAULT_DUP_THRESHOLD = 0.30
 
 TRAIN_FILE = DATA_DIR / "generated" / "petitions.jsonl"
 MODEL_CACHE = CACHE_DIR / "kural_model.joblib"
@@ -67,16 +70,23 @@ def _rewrite_jsonl(path: Path, rows: list[dict]) -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def dup_threshold_from_results() -> float:
-    """dup_threshold from the newest results/e5_val_*.json, else DEFAULT_DUP_THRESHOLD."""
+def dup_config_from_results() -> tuple[str, float]:
+    """(dup_mode, dup_threshold) from the newest results/e5_val_*.json that has both, else the
+    ASSUMPTION defaults above. The two belong together: a threshold is only meaningful for the
+    mode it was tuned for."""
     for path in sorted(RESULTS_DIR.glob("e5_val_*.json"), reverse=True):
         try:
-            value = json.loads(path.read_text(encoding="utf-8")).get("dup_threshold")
+            data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(value, (int, float)):
-            return float(value)
-    return DEFAULT_DUP_THRESHOLD
+        mode, value = data.get("dup_mode"), data.get("dup_threshold")
+        if mode in DUP_MODES and isinstance(value, (int, float)):
+            return mode, float(value)
+    return DEFAULT_DUP_MODE, DEFAULT_DUP_THRESHOLD
+
+
+def dup_threshold_from_results() -> float:
+    return dup_config_from_results()[1]
 
 
 def _file_sha256(path: Path) -> str:
@@ -97,8 +107,13 @@ class Kural:
         self.setup.embed(["warm up"])
 
         # 2. Index past petitions for the duplicate finder.
-        threshold = dup_threshold if dup_threshold is not None else dup_threshold_from_results()
-        self.finder = DuplicateFinder(threshold)
+        # The mode (ward filter, language centering, department filter) and its threshold come
+        # from the eval results. The centering is fitted once, on the indexed past petitions; a
+        # new petition is centered with the mean of its own detected language.
+        self.dup_mode, threshold = dup_config_from_results()
+        if dup_threshold is not None:
+            threshold = dup_threshold
+        self.finder = DuplicateFinder(threshold, **DUP_MODES[self.dup_mode])
         self._records = list(records)
         self._vectors = np.asarray(vectors, dtype=np.float32)
         self.finder.index(self._records, self._vectors)
@@ -166,7 +181,11 @@ class Kural:
             petition_id = id or f"p-{datetime.now():%Y%m%d%H%M%S%f}"
             duplicates = [
                 {**d, "similarity": round(d["similarity"], 4)}
-                for d in self.finder.find(vector[0], ward, exclude_id=petition_id)
+                # A petition with a ward searches only that ward (a repeat complaint is about
+                # the same place); with no ward given there is nothing to filter on, so all
+                # wards are searched. Department filter: the PREDICTED department.
+                for d in self.finder.find(vector[0], ward, exclude_id=petition_id,
+                                          language=language, department=pred["department"])
             ]
             result = {
                 "id": petition_id,

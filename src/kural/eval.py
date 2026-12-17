@@ -141,12 +141,18 @@ def single_latency_ms(setup, texts: list[str], n: int = N_LATENCY, seed: int = S
 
 def evaluate_duplicates(setup, records: list[Petition], near_miss_pairs=None) -> dict:
     """Embed ALL generated petitions with the (already fitted) setup and run the duplicate
-    evaluation: 5-fold cross-validation, folds made of whole incidents, in two modes (all wards,
-    same ward only). The threshold is tuned on 4 folds and scored on the 5th. Details and
+    evaluation: 5-fold cross-validation, folds made of whole incidents, in four modes (all wards,
+    same ward, + language centering, + same department). The threshold is tuned on 4 folds and scored on the 5th. Details and
     definitions are in kural.duplicates (cross_validate). This does not depend on the
     train/validation split: the department and urgency scores keep their own split."""
-    vectors = setup.embed([r.text for r in records])
-    return score_duplicates(records, vectors, near_miss_pairs)
+    texts = [r.text for r in records]
+    vectors = setup.embed(texts)
+    # The same-department mode filters queries by the classifier's PREDICTED department, as the
+    # live pipeline must. CAVEAT: the setup was fitted on the train part of the validation split,
+    # so about 80% of these petitions were seen in training and the predictions are somewhat
+    # better than on new petitions; this makes the same-department mode look slightly better.
+    predicted = {r.id: p["department"] for r, p in zip(records, setup.predict(texts))}
+    return score_duplicates(records, vectors, near_miss_pairs, predicted_departments=predicted)
 
 
 def evaluate(setup, train: list[Petition], test: list[Petition], near_miss_pairs=None,
@@ -269,16 +275,26 @@ def fmt(x) -> str:
 
 
 def print_duplicates(m) -> None:
-    """The duplicate block: per-fold thresholds, then mean and pooled numbers, for both modes."""
+    """The duplicate block: per-fold thresholds, then mean and pooled numbers, for every mode."""
     print(f"\nDuplicate finder ({m['dup_eval']}: the threshold is tuned on 4 folds, scored on the 5th; "
           f"every held-out petition is a query against all petitions)")
-    print(f"  threshold tuned on all petitions (the value the live pipeline loads): "
-          f"all wards {fmt(m['dup_threshold'])}, same ward only {fmt(m['dup_threshold_same_ward'])}")
-    labels = {"all_wards": "ALL WARDS (same ward listed first)",
-              "same_ward_only": "SAME WARD ONLY (hard filter)"}
+    print(f"  chosen mode (best pooled F1, simplest within 0.02): {m['dup_mode']}, "
+          f"threshold {fmt(m['dup_threshold'])} (tuned on all petitions; the live pipeline loads it)")
+    print(f"  department filter uses: {m['dup_dept_source']}")
+    labels = {"all_wards": "ALL WARDS, raw (same ward listed first)",
+              "same_ward_only": "SAME WARD ONLY, raw",
+              "same_ward_centered": "SAME WARD + language-centered",
+              "same_ward_centered_dept": "SAME WARD + language-centered + same department"}
+    print("  pooled summary:")
+    print("    mode                      thr   P      R      F1     R-cross  R-same  near-miss false")
+    for mode, r in m["dup_modes"].items():
+        p = r["pooled"]
+        print(f"    {mode:25s} {m['dup_thresholds'][mode]:.2f}  {p['precision']:.3f}  {p['recall']:.3f}  "
+              f"{p['f1']:.3f}  {fmt(p['recall_cross']):7s}  {fmt(p['recall_same']):6s}  "
+              f"{p['near_miss_false_matches']} of {p['n_near_miss']}")
     for mode, r in m["dup_modes"].items():
         p, mean = r["pooled"], r["mean"]
-        print(f"  [{labels[mode]}]")
+        print(f"  [{labels.get(mode, mode)}]")
         print("    fold  threshold  pairs(cross/same)  P      R      F1     TP  FP  FN  near-miss false")
         for f in r["folds"]:
             print(f"    {f['fold']}     {f['threshold']:.2f}       {f['n_pairs']:2d} ({f['n_cross']}/{f['n_same']})"

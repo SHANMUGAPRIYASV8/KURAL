@@ -77,11 +77,12 @@ def test_planted_cross_language_pair_links(kural):
         # by giving the same id; the original must come back.
         found = kural.process(r["text"], ward=r["ward"], id=r["id"])["duplicates"]
         hits += original["id"] in [d["id"] for d in found]
-    # FINDING (17 Dec, threshold 0.85 = untuned guess): only 5 of 15 planted cross-language pairs
-    # link, because e5 similarities of true pairs run 0.79-0.93 while unrelated petitions also
-    # score high. We only assert that cross-language linking works at all; the real recall
-    # number belongs to the eval harness (docs/EVAL.md), not to this test.
-    assert hits >= 1, f"no cross-language pair linked (0 of {len(pairs)})"
+    # MEASURED (17 Dec, D20: same ward + language centering + same predicted department,
+    # threshold from results/e5_val_*.json): 8 of 15 planted cross-language pairs link. Before
+    # D20 (raw cosine) it was 5 of 15 at an untuned 0.85. Asserting 7 leaves one pair of slack
+    # for run-to-run noise in the embeddings; the eval's own cross-language recall is the number
+    # we quote (docs/EVAL.md).
+    assert hits >= 7, f"only {hits} of {len(pairs)} cross-language pairs linked (measured: 8)"
 
 
 @pytest.mark.slow

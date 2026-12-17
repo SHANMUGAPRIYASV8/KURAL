@@ -12,39 +12,119 @@ from kural.clean import mask_pii
 
 MAX_RESULTS = 3
 SNIPPET_CHARS = 80
-# 0.30 to 0.99 in steps of 0.01. TF-IDF similarities are low, e5 similarities are high,
-# so one range has to cover both.
-THRESHOLDS = [round(0.30 + 0.01 * i, 2) for i in range(70)]
+# 0.05 to 0.99 in steps of 0.01. TF-IDF similarities are low, e5 similarities are high, and
+# language-centered similarities (see LanguageCentering) sit near 0 for unrelated petitions,
+# so one range has to cover all three.
+THRESHOLDS = [round(0.05 + 0.01 * i, 2) for i in range(95)]
+
+# A language needs at least this many petitions before its own mean vector is trusted.
+MIN_LANGUAGE_EXAMPLES = 5
+
+# The search modes the eval compares and the pipeline can run, simplest first.
+# same_ward_only: only petitions of the same ward can match (a repeat complaint is about the
+#   same place). center_languages: remove the "which language" signal (LanguageCentering).
+# same_department: only petitions of the same (predicted) department can match.
+DUP_MODES = {
+    "all_wards": {"same_ward_only": False, "center_languages": False, "same_department": False},
+    "same_ward_only": {"same_ward_only": True, "center_languages": False, "same_department": False},
+    "same_ward_centered": {"same_ward_only": True, "center_languages": True, "same_department": False},
+    "same_ward_centered_dept": {"same_ward_only": True, "center_languages": True, "same_department": True},
+}
+
+
+def _normalise(v):
+    """Scale every row to length 1 (a zero row stays zero), so inner product = cosine."""
+    norms = np.linalg.norm(v, axis=-1, keepdims=True)
+    return v / np.where(norms == 0, 1.0, norms)
+
+
+class LanguageCentering:
+    """Remove the "which language is this" signal from the vectors.
+
+    In words you can say to a judge: e5 vectors carry a strong "which language is this" signal;
+    subtracting each language's average vector removes most of it, so a Tamil and an English
+    description of the same problem end up close. Without this, two English petitions about
+    different problems look more alike than a Tamil and an English petition about the same one.
+
+    fit() stores one mean vector per language; transform() subtracts the matching mean from each
+    vector and scales it back to length 1. Plain numpy, no model.
+    """
+
+    def __init__(self):
+        self.means = {}
+        self.overall = None
+
+    def fit(self, vectors, languages):
+        vectors = np.asarray(vectors, dtype=np.float32)
+        languages = np.asarray(languages)
+        self.overall = vectors.mean(axis=0)
+        self.means = {}
+        for lang in set(languages.tolist()):
+            rows = vectors[languages == lang]
+            # A mean of only a few petitions is mostly their topic, not their language, and
+            # subtracting it would erase real content. Too few examples: use the overall mean.
+            self.means[lang] = rows.mean(axis=0) if len(rows) >= MIN_LANGUAGE_EXAMPLES else self.overall
+        return self
+
+    def transform(self, vectors, languages):
+        """vectors: (n, dim); languages: n labels. A language never seen in fit() uses the
+        overall mean."""
+        vectors = np.asarray(vectors, dtype=np.float32)
+        means = np.stack([self.means.get(lang, self.overall) for lang in languages])
+        return _normalise(vectors - means).astype(np.float32)
 
 
 class DuplicateFinder:
     def __init__(self, threshold: float, max_results: int = MAX_RESULTS,
-                 same_ward_only: bool = False):
+                 same_ward_only: bool = False, center_languages: bool = False,
+                 same_department: bool = False):
         self.threshold = threshold  # a plain attribute: the tuning sweep changes it
         self.max_results = max_results
         # True = hard filter: only petitions of the SAME ward can match. In a real office a
         # repeat complaint is about the same place. False = all wards, same ward listed first.
         self.same_ward_only = same_ward_only
+        # True = compare language-centered vectors (see LanguageCentering).
+        self.center_languages = center_languages
+        # True = only petitions of the same department can match (the query's department is
+        # given to find(); without one, no department filter is applied).
+        self.same_department = same_department
+        self.centering = None
         self.records = []
         self.index_ = None
 
-    def index(self, records, vectors) -> None:
-        """records: Petition objects; vectors: (n, dim) float32, row i belongs to records[i]."""
+    def index(self, records, vectors, centering=None) -> None:
+        """records: Petition objects; vectors: (n, dim) float32, row i belongs to records[i].
+
+        With center_languages, the centering is fitted on these vectors the first time, or taken
+        from `centering` (the eval passes one fitted on the tuning folds only). Later index()
+        calls (the pipeline adds live petitions) keep the first centering, so old and new
+        petitions are compared on the same footing."""
         vectors = np.ascontiguousarray(vectors, dtype=np.float32)
         self.records = list(records)
+        if self.center_languages:
+            if centering is not None:
+                self.centering = centering
+            elif self.centering is None:
+                self.centering = LanguageCentering().fit(vectors, [r.language for r in records])
+            vectors = self.centering.transform(vectors, [r.language for r in records])
         self.index_ = faiss.IndexFlatIP(vectors.shape[1])  # exact inner-product search
-        self.index_.add(vectors)
+        self.index_.add(np.ascontiguousarray(vectors, dtype=np.float32))
 
-    def find(self, vector, ward, exclude_id=None) -> list[dict]:
+    def find(self, vector, ward, exclude_id=None, language=None, department=None) -> list[dict]:
         """Earlier petitions whose similarity is at least the threshold.
 
-        Same-ward matches come first, then other wards (none, if same_ward_only); inside each
-        group the most similar first; at most max_results. exclude_id leaves one petition out
-        (the query itself).
+        Same-ward matches come first, then other wards (none, if same_ward_only; with no ward
+        given there is nothing to filter on, so all wards are searched); inside each group the
+        most similar first; at most max_results. exclude_id leaves one petition out (the query
+        itself). language: the query's language, used to pick the mean to subtract when
+        centering (None = the overall mean). department: the query's department, used only
+        when same_department is on.
         """
         if self.index_ is None or not self.records:
             return []
         q = np.ascontiguousarray(vector, dtype=np.float32).reshape(1, -1)
+        if self.center_languages:
+            q = self.centering.transform(q, [language])
         # Ask for every row: the pool is a few hundred petitions, so this is cheap and exact.
         sims, ids = self.index_.search(q, len(self.records))
         hits = []
@@ -52,7 +132,9 @@ class DuplicateFinder:
             rec = self.records[i]
             if rec.id == exclude_id or sim < self.threshold:
                 continue
-            if self.same_ward_only and rec.ward != ward:
+            if self.same_ward_only and ward and rec.ward != ward:
+                continue
+            if self.same_department and department and rec.department != department:
                 continue
             hits.append((rec.ward != ward, -float(sim), rec))  # False sorts before True
         hits.sort(key=lambda h: (h[0], h[1]))
@@ -91,7 +173,8 @@ def returned_pairs(records, finder: DuplicateFinder, vectors) -> set:
     the pool) and collect each returned (query, match) as an unordered pair."""
     pairs = set()
     for r, v in zip(records, vectors):
-        for hit in finder.find(v, r.ward, exclude_id=r.id):
+        for hit in finder.find(v, r.ward, exclude_id=r.id, language=r.language,
+                               department=r.department):
             pairs.add(frozenset((r.id, hit["id"])))
     return pairs
 
@@ -116,13 +199,23 @@ def _prf(tp, fp, fn) -> dict:
 
 
 def ranked_hits(queries, query_vectors, pool, pool_vectors, same_ward_only=False,
-                floor=THRESHOLDS[0]):
+                floor=THRESHOLDS[0], center_languages=False, same_department=False,
+                centering=None, query_departments=None):
     """For each query, every petition of the pool with similarity >= floor, in exactly the order
     DuplicateFinder.find would give them (same ward first, then most similar). The sweep over
-    thresholds then only has to cut this list, instead of searching again for every threshold."""
-    finder = DuplicateFinder(floor, max_results=len(pool), same_ward_only=same_ward_only)
-    finder.index(pool, pool_vectors)
-    return [[(h["id"], h["similarity"]) for h in finder.find(v, q.ward, exclude_id=q.id)]
+    thresholds then only has to cut this list, instead of searching again for every threshold.
+
+    centering: a LanguageCentering fitted by the caller (the eval fits it on the tuning folds
+    only); None = fit on the pool. query_departments: {query id: department} to use for the
+    same-department filter (the eval passes the classifier's PREDICTED department, as the live
+    pipeline has no true one); None = each query's own department."""
+    finder = DuplicateFinder(floor, max_results=len(pool), same_ward_only=same_ward_only,
+                             center_languages=center_languages, same_department=same_department)
+    finder.index(pool, pool_vectors, centering=centering)
+    qdep = query_departments or {}
+    return [[(h["id"], h["similarity"]) for h in
+             finder.find(v, q.ward, exclude_id=q.id, language=q.language,
+                         department=qdep.get(q.id, q.department))]
             for q, v in zip(queries, query_vectors)]
 
 
@@ -135,14 +228,17 @@ def pairs_at(queries, ranked, threshold, max_results=MAX_RESULTS) -> set:
     return pairs
 
 
-def tune_threshold(records, vectors, thresholds=THRESHOLDS, same_ward_only=False):
+def tune_threshold(records, vectors, thresholds=THRESHOLDS, same_ward_only=False,
+                   center_languages=False, same_department=False, query_departments=None):
     """Sweep thresholds on one pool and return (best threshold, F1 at it).
 
     Every petition of the pool is a query against all the others in the pool. When several
     thresholds tie for the best F1 (a plateau), take the middle one: it is less likely to sit
     on the edge of the plateau than the first or the last."""
     planted = planted_pairs(records)
-    ranked = ranked_hits(records, vectors, records, vectors, same_ward_only, floor=min(thresholds))
+    ranked = ranked_hits(records, vectors, records, vectors, same_ward_only, floor=min(thresholds),
+                         center_languages=center_languages, same_department=same_department,
+                         query_departments=query_departments)
     scores = [count_pairs(pairs_at(records, ranked, t), planted)["f1"] for t in thresholds]
     best = max(scores)
     tied = [t for t, s in zip(thresholds, scores) if s == best]
@@ -196,7 +292,8 @@ def assign_folds(records, near_miss_pairs=None, k=N_FOLDS, seed=FOLD_SEED) -> di
 
 
 def cross_validate(records, vectors, near_miss_pairs=None, same_ward_only=False,
-                   k=N_FOLDS, seed=FOLD_SEED) -> dict:
+                   k=N_FOLDS, seed=FOLD_SEED, center_languages=False, same_department=False,
+                   query_departments=None) -> dict:
     """5-fold cross-validation of the duplicate finder, folds grouped by incident.
 
     For each fold: tune the threshold on the other k-1 folds (queries and candidates both
@@ -208,7 +305,13 @@ def cross_validate(records, vectors, near_miss_pairs=None, same_ward_only=False,
     FN simply add; a false pair found from two different folds is counted once). The mean is
     the average of the per-fold precision / recall / F1.
     near_miss: pairs that look alike but are different incidents; "false matches" are those
-    returned as duplicates. Recall is also split into cross-language and same-language pairs."""
+    returned as duplicates. Recall is also split into cross-language and same-language pairs.
+
+    center_languages: the language means are fitted on the 4 tuning folds only (no peeking at the
+    held-out fold), then used for the held-out queries and for all candidates.
+    same_department: a candidate must have the query's department; candidates carry their
+    recorded department, queries use query_departments {id: department} (the classifier's
+    prediction) when given, else their recorded one."""
     vectors = np.ascontiguousarray(vectors, dtype=np.float32)
     fold_of = assign_folds(records, near_miss_pairs, k, seed)
     lang = {r.id: r.language for r in records}
@@ -221,9 +324,17 @@ def cross_validate(records, vectors, near_miss_pairs=None, same_ward_only=False,
         held_idx = [i for i, r in enumerate(records) if fold_of[r.id] == f]
         train = [records[i] for i in train_idx]
         held = [records[i] for i in held_idx]
-        threshold, train_f1 = tune_threshold(train, vectors[train_idx], same_ward_only=same_ward_only)
+        threshold, train_f1 = tune_threshold(train, vectors[train_idx], same_ward_only=same_ward_only,
+                                             center_languages=center_languages,
+                                             same_department=same_department,
+                                             query_departments=query_departments)
+        centering = None
+        if center_languages:  # fitted on the tuning folds only
+            centering = LanguageCentering().fit(vectors[train_idx], [r.language for r in train])
 
-        ranked = ranked_hits(held, vectors[held_idx], records, vectors, same_ward_only)
+        ranked = ranked_hits(held, vectors[held_idx], records, vectors, same_ward_only,
+                             center_languages=center_languages, same_department=same_department,
+                             centering=centering, query_departments=query_departments)
         returned = pairs_at(held, ranked, threshold)
         planted = planted_pairs(held)
         c = count_pairs(returned, planted)
@@ -261,36 +372,61 @@ def cross_validate(records, vectors, near_miss_pairs=None, same_ward_only=False,
               "near_miss_false_matches": tot["near_returned"], "n_near_miss": tot["n_near"]}
     mean = {m: float(np.mean([x[m] for x in folds])) for m in ("precision", "recall", "f1")}
     mean["threshold"] = float(np.mean([x["threshold"] for x in folds]))
-    return {"same_ward_only": same_ward_only, "folds": folds, "mean": mean, "pooled": pooled}
+    return {"same_ward_only": same_ward_only, "center_languages": center_languages,
+            "same_department": same_department, "folds": folds, "mean": mean, "pooled": pooled}
 
 
-def evaluate_duplicates(records, vectors, near_miss_pairs=None, k=N_FOLDS) -> dict:
-    """The duplicate block of every eval result: 5-fold by incident, in both modes.
+def choose_mode(modes: dict, margin=0.02) -> str:
+    """The mode to run in production: the SIMPLEST one (order of DUP_MODES) whose pooled F1 is
+    within `margin` of the best pooled F1. Simpler = fewer filters to explain and to get wrong."""
+    best = max(m["pooled"]["f1"] for m in modes.values())
+    return next(name for name in DUP_MODES
+                if name in modes and modes[name]["pooled"]["f1"] >= best - margin)
+
+
+def evaluate_duplicates(records, vectors, near_miss_pairs=None, k=N_FOLDS,
+                        predicted_departments=None) -> dict:
+    """The duplicate block of every eval result: 5-fold by incident, in every mode of DUP_MODES.
 
     records: ALL generated petitions; vectors: one L2-normalised row each (the setup's embed).
     near_miss_pairs: list of (id, id) of look-alike but different incidents, or None.
+    predicted_departments: {id: department} from the setup's classifier. The same-department
+    mode uses it for the QUERY (the live pipeline has no true department); candidates keep
+    their recorded department. If None, the true department is used for the query too, which
+    is an upper bound (reported as such in "dup_dept_source").
     Keys of the result:
       dup_eval            "5-fold by incident"
-      dup_modes           {"all_wards": cross_validate(...), "same_ward_only": cross_validate(...)}
-      dup_threshold       the threshold tuned on ALL petitions in all-wards mode, the value the
-                          live pipeline loads (pipeline.dup_threshold_from_results). It is NOT
-                          an evaluation number: the CV thresholds in dup_modes are.
-      dup_threshold_same_ward   the same for same-ward-only mode
+      dup_modes           {mode name: cross_validate(...)} for every mode in DUP_MODES
+      dup_mode            the chosen production mode (choose_mode)
+      dup_threshold       the threshold tuned on ALL petitions for dup_mode; the value the live
+                          pipeline loads. It is NOT an evaluation number: the CV thresholds in
+                          dup_modes are.
+      dup_thresholds      the same for every mode
+      dup_threshold_same_ward   same-ward-only, raw (kept from the earlier results format)
+      dup_dept_source     "predicted" or "true dept (upper bound)"
       dup_precision, dup_recall, dup_f1, dup_recall_cross, dup_recall_same,
-      near_miss_false_matches   shortcuts to the pooled all-wards numbers
+      near_miss_false_matches   shortcuts to the pooled numbers of the CHOSEN mode
     """
     vectors = np.ascontiguousarray(vectors, dtype=np.float32)
-    modes = {"all_wards": cross_validate(records, vectors, near_miss_pairs, False, k),
-             "same_ward_only": cross_validate(records, vectors, near_miss_pairs, True, k)}
-    all_wards = modes["all_wards"]["pooled"]
+    modes, thresholds = {}, {}
+    for name, opts in DUP_MODES.items():
+        modes[name] = cross_validate(records, vectors, near_miss_pairs, k=k,
+                                     query_departments=predicted_departments, **opts)
+        thresholds[name] = tune_threshold(records, vectors, query_departments=predicted_departments,
+                                          **opts)[0]
+    chosen = choose_mode(modes)
+    pooled = modes[chosen]["pooled"]
     return {
         "dup_eval": f"{k}-fold by incident",
         "dup_folds": k,
         "dup_modes": modes,
-        "dup_threshold": tune_threshold(records, vectors)[0],
-        "dup_threshold_same_ward": tune_threshold(records, vectors, same_ward_only=True)[0],
-        "dup_precision": all_wards["precision"], "dup_recall": all_wards["recall"],
-        "dup_f1": all_wards["f1"],
-        "dup_recall_cross": all_wards["recall_cross"], "dup_recall_same": all_wards["recall_same"],
-        "near_miss_false_matches": all_wards["near_miss_false_matches"],
+        "dup_mode": chosen,
+        "dup_threshold": thresholds[chosen],
+        "dup_thresholds": thresholds,
+        "dup_threshold_same_ward": thresholds["same_ward_only"],
+        "dup_dept_source": "predicted" if predicted_departments else "true dept (upper bound)",
+        "dup_precision": pooled["precision"], "dup_recall": pooled["recall"],
+        "dup_f1": pooled["f1"],
+        "dup_recall_cross": pooled["recall_cross"], "dup_recall_same": pooled["recall_same"],
+        "near_miss_false_matches": pooled["near_miss_false_matches"],
     }

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from kural.duplicates import (DuplicateFinder, assign_folds, count_pairs, cross_validate,
+from kural.duplicates import (DuplicateFinder, LanguageCentering, assign_folds, count_pairs, cross_validate,
                               evaluate_duplicates, pairs_at, planted_pairs, ranked_hits,
                               returned_pairs, tune_threshold)
 from kural.schema import Petition
@@ -235,7 +235,67 @@ def test_evaluate_duplicates_reports_both_modes_and_the_deployment_threshold():
     records, vecs, near = toy_corpus()
     m = evaluate_duplicates(records, vecs, near)
     assert m["dup_eval"] == "5-fold by incident" and m["dup_folds"] == 5
-    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only"}
+    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only", "same_ward_centered",
+                                   "same_ward_centered_dept"}
+    assert m["dup_dept_source"] == "true dept (upper bound)"  # no predictions were passed
+    # All modes score F1 = 1 on this toy set, so the simplest one is chosen.
+    assert m["dup_mode"] == "all_wards"
     assert 0.80 < m["dup_threshold"] <= 0.95 and 0.80 < m["dup_threshold_same_ward"] <= 0.95
     assert m["dup_f1"] == m["dup_modes"]["all_wards"]["pooled"]["f1"] == pytest.approx(1.0)
     assert m["dup_recall_cross"] == 1.0 and m["near_miss_false_matches"] == 0
+
+
+# ---- language centering (D20)
+
+def lang_vectors():
+    """Toy 3-d vectors: the first axis is 'language' (+1 for en rows, -1 for ta rows), the other
+    two are the topic. Raw, en-water is closer to en-road than to ta-water; centered, the
+    language axis is gone and the same-topic pair is closest."""
+    en_water, en_road = unit(1, 1, 0.1), unit(1, 0.1, 1)
+    ta_water, ta_road = unit(-1, 1, 0.1), unit(-1, 0.1, 1)
+    vecs = np.array([en_water, en_road, ta_water, ta_road] * 3, dtype=np.float32)
+    return vecs, ["en", "en", "ta", "ta"] * 3
+
+
+def test_centering_makes_same_topic_other_language_closer_than_same_language_other_topic():
+    vecs, langs = lang_vectors()
+    raw = vecs[:4] @ vecs[:4].T
+    assert raw[0, 1] > raw[0, 2]
+    c = LanguageCentering().fit(vecs, langs).transform(vecs[:4], langs[:4])
+    assert np.allclose(np.linalg.norm(c, axis=1), 1.0, atol=1e-5)
+    sim = c @ c.T
+    assert sim[0, 2] > sim[0, 1]
+
+
+def test_centering_uses_overall_mean_for_a_language_with_few_examples():
+    vecs, langs = lang_vectors()
+    vecs = np.vstack([vecs, unit(0, 1, 1)[None]])
+    cen = LanguageCentering().fit(vecs, langs + ["hi"])  # one Hindi petition only
+    assert np.allclose(cen.means["hi"], cen.overall)
+    assert not np.allclose(cen.means["en"], cen.overall)
+    assert cen.transform(vecs[:1], ["xx"]).shape == (1, 3)  # unseen language: overall mean too
+
+
+def test_finder_with_centering_ranks_the_other_language_same_topic_first():
+    vecs, langs = lang_vectors()
+    recs = [Petition(id=f"p{i}", text="t", language=l, department="roads", urgency="Normal",
+                     ward="W01", dup_of=None, source="generated") for i, l in enumerate(langs)]
+    raw = DuplicateFinder(0.0, same_ward_only=True)
+    raw.index(recs, vecs)
+    assert raw.find(vecs[0], "W01", exclude_id="p0")[0]["language"] == "en"  # raw: same language wins
+    cen = DuplicateFinder(0.0, same_ward_only=True, center_languages=True)
+    cen.index(recs, vecs)
+    top = cen.find(vecs[0], "W01", exclude_id="p0", language="en")[0]
+    assert top["language"] == "ta"  # centered: the Tamil petition about the same topic wins
+
+
+def test_same_department_filter_and_no_ward_searches_all_wards():
+    recs = [rec("a", ward="W01"),
+            Petition(id="b", text="t", language="en", department="water_supply",
+                     urgency="Normal", ward="W02", dup_of=None, source="generated")]
+    vecs = np.array([unit(1, 0), unit(1, 0)], dtype=np.float32)
+    f = DuplicateFinder(0.5, same_ward_only=True, same_department=True)
+    f.index(recs, vecs)
+    assert f.find(QUERY, "W02", department="water_supply")[0]["id"] == "b"
+    assert f.find(QUERY, "W02", department="roads") == []
+    assert {h["id"] for h in f.find(QUERY, None, department=None)} == {"a", "b"}

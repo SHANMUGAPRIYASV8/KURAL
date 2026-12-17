@@ -52,9 +52,11 @@ def test_metrics_include_duplicates_and_single_petition_latency():
                 "predict_ms_single_p95", "predict_ms_per_petition_batch_mean", "embedding_device"]:
         assert key in m
     assert m["dup_eval"] == "5-fold by incident"
-    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only"}
+    assert set(m["dup_modes"]) == {"all_wards", "same_ward_only", "same_ward_centered",
+                                   "same_ward_centered_dept"}
+    assert m["dup_mode"] in m["dup_modes"] and m["dup_dept_source"] == "predicted"
     assert len(m["dup_modes"]["all_wards"]["folds"]) == 5
-    assert 0.3 <= m["dup_threshold"] <= 0.99
+    assert 0.05 <= m["dup_threshold"] <= 0.99
     assert m["predict_ms_single_p95"] >= m["predict_ms_single_median"] > 0
     assert m["near_miss_false_matches"] == 0
 
