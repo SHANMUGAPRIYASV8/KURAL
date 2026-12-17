@@ -18,7 +18,8 @@
 | intfloat/multilingual-e5-base | Main embedder | MIT, TODO(verify) |
 | sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Baseline embedder | Apache-2.0, TODO(verify) |
 | ai4bharat IndicTrans2 distilled 200M | Translate-first ablation | MIT, TODO(verify) |
-| Small 4-bit instruct model via `mlx-lm` (TBD by measurement, D13) | One-line English summaries | TODO(verify) once chosen |
+| mlx-community/gemma-3-4b-it-4bit (Google Gemma 3 4B, 4-bit MLX conversion) via `mlx-lm` (D21) | One-line English summaries | ASSUMPTION: Gemma Terms of Use; TODO(verify) on the model card |
+| mlx-lm, mlx | Running the summary model on Apple Silicon | TODO(verify) |
 | scikit-learn, FAISS, FastAPI, Streamlit | Core libraries | BSD-3, MIT, MIT, Apache-2.0, TODO(verify) |
 
 ## Datasets
