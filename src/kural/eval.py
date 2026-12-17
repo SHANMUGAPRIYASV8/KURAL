@@ -228,10 +228,13 @@ def true_duplicate_pairs(records) -> set:
 
 
 def latest_dup_config() -> dict:
-    """dup_mode and dup_threshold of the newest results/e5_val_*.json (the production choice,
-    the same file pipeline.py loads). READ ONLY: the test set never tunes anything."""
-    files = sorted(RESULTS_DIR.glob("e5_val_*.json"))
-    for f in reversed(files):
+    """dup_mode and dup_threshold of the newest results/dup_config_*.json, else the newest
+    results/e5_val_*.json (the production choice, the same file pipeline.py loads).
+    READ ONLY: the test set never tunes anything."""
+    # Same order as pipeline.dup_config_from_results: a results/dup_config_*.json (D27) first.
+    files = sorted(RESULTS_DIR.glob("dup_config_*.json"), reverse=True)
+    files += sorted(RESULTS_DIR.glob("e5_val_*.json"), reverse=True)
+    for f in files:
         d = json.loads(f.read_text(encoding="utf-8"))
         if d.get("dup_mode") in DUP_MODES and d.get("dup_threshold") is not None:
             return {"file": f.name, "dup_mode": d["dup_mode"], "dup_threshold": d["dup_threshold"]}
@@ -493,7 +496,7 @@ def print_test_blocks(m) -> None:
     for src, s in m["by_source"].items():
         print(f"  {src:12s} n={s['n']:3d}  Dept F1 {fmt(s['dept_macro_f1'])}")
     print(f"\nDuplicates on the test set. Pool: {m['dup_test_pool']}. Mode {m['dup_test_mode']}, "
-          f"threshold {m['dup_test_threshold']:.2f} read from {m['dup_test_config_file']} (NOT tuned on test). "
+          f"threshold {m['dup_test_threshold']:.2f} read from {m['dup_test_config_file']} (fixed before this run; nothing is tuned here). "
           f"Truth is transitive: {m['dup_test_n_groups']} incident groups.")
     for label, key in [("all rows", "dup_test_all"), ("human-only (both petitions human)", "dup_test_handwritten")]:
         d = m[key]

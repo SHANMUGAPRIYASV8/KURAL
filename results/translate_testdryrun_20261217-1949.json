@@ -1,0 +1,206 @@
+{
+  "setup": "translate",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T19:49:18",
+  "git_commit": "c3c3b60",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.9485168333837478,
+  "urgency_macro_f1": 0.7786066609596022,
+  "critical_recall": 0.631578947368421,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.791919191919192,
+      "critical_recall": 0.5,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.7718820861678005,
+      "urgency_macro_f1": 0.8116402116402117,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.9510204081632653,
+      "urgency_macro_f1": 0.7456140350877193,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 1.0,
+      "urgency_macro_f1": 0.7824463118580766,
+      "critical_recall": 0.6,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      14,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      8,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      15,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      12,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "electricity",
+      "confidence": 0.37673377871246716,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TA-07",
+      "style": "ta",
+      "true": "sanitation",
+      "predicted": "water_supply",
+      "confidence": 0.40735861461788164,
+      "text": "என்னங்க இது, பிள்ளையார் கோவில் தெருவுல சாக்கடைத் தண்ணி பொங்கி வீட்டு வாசப்படி வர"
+    },
+    {
+      "id": "TA-14",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.5317674110423154,
+      "text": "எங்கள் தெருவின் பெயர்ப் பலகை காணாமல் போய் ஆறு மாதம் ஆகிறது, பார்சல் கொண்டு வருபவ"
+    },
+    {
+      "id": "HI-06",
+      "style": "hi",
+      "true": "sanitation",
+      "predicted": "roads",
+      "confidence": 0.6628454573993244,
+      "text": "मेन रोड पर बैंक के सामने मैनहोल का ढक्कन गायब है और ऊपर बारिश का पानी भरा है, कि"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 1070.720249999431,
+  "predict_ms_single_median": 1002.581104519777,
+  "predict_ms_single_p95": 2185.4777541360813,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.9485168333837478
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.41,
+  "dup_test_config_file": "e5_val_20261217-1427.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 9,
+    "precision": 1.0,
+    "recall": 0.5909090909090909,
+    "f1": 0.7428571428571429,
+    "n_true_pairs": 22,
+    "n_returned": 13,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.6666666666666666,
+    "recall_same": 0.25
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

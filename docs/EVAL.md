@@ -35,6 +35,25 @@ needs_human (D23, val n=84): 22.6% sent to a clerk; accuracy on the rest 0.89; 1
 OCR (D19, rendered images = easy best case, 5 per style; `results/ocr_bench_*.json`): median character error rate en 0.02, tanglish 0.02, ta 0.30, hi 0.93 (Hindi not supported by the Tamil+English reader); department kept after OCR en 5/5, tanglish 5/5, ta 3/5; ~1.2–1.6 s per image on the M3 Pro. Real scans and phone photos: not measured yet.
 Two-problem detection (D25): 8/15 generated two-problem petitions flagged, 0/385 single-problem falsely flagged (classifier trained on train split; train-side texts in-sample); val share sent to a clerk 25.0%; +11 ms per petition.
 
+## AI-drafted test set: first run, no tuning (17 Dec 19:45, commit c3c3b60, seed 42)
+80 petitions (20 each en / ta / hi / ta_mixed) written by an outside AI chatbot from our four prompts in `docs/TEST_PROMPTS.md`, all `how_written = ai` (`data/test_md/`, imported to `data/test_ai_drafted.jsonl`). Never used in training. Labels are the planned slots (`data/test_sheet_prefilled.csv`); all 80 matched. This is NOT the hand-written set: report it as "AI-drafted by a different model than our training data". Files: `results/*_testdryrun_20261217-1945.json`.
+
+| Setup | Dept F1 en / ta / hi / ta_mixed / all | Urg F1 | Critical recall all (en / ta / hi / ta_mixed) | Dup P / R / F1 | Median ms |
+|---|---|---|---|---|---|
+| tfidf | 0.75 / 0.50 / 0.57 / 0.72 / 0.68 | 0.61 | 0.47 (0.33 / 0.50 / 0.25 / 0.80) | 1.00 / 0.05 / 0.09 | 0.5 |
+| minilm | 0.81 / 0.35 / 0.85 / 0.72 / 0.70 | 0.44 | 0.37 (0.50 / 0.25 / 0.50 / 0.20) | 1.00 / 0.14 / 0.24 | 7.5 |
+| e5 | 0.92 / 0.61 / 0.68 / 0.95 / 0.81 | 0.73 | 0.79 (0.83 / 0.50 / 0.75 / 1.00) | 1.00 / 0.23 / 0.37 | 12.0 |
+| e5 + rules | 0.92 / 0.61 / 0.68 / 0.95 / 0.81 | 0.72 | 0.79 (0.83 / 0.50 / 0.75 / 1.00) | 1.00 / 0.23 / 0.37 | 12.6 |
+| translate-first (Gemma 3 4B) | 1.00 / 0.77 / 0.95 / 1.00 / 0.95 | 0.78 | 0.63 (0.50 / 0.75 / 0.75 / 0.60) | 1.00 / 0.59 / 0.74 | 1003 |
+
+What this shows (error analysis, first look):
+- Critical: 19 Critical petitions; e5 + rules rated 15 Critical and the other 4 High; none fell to Normal. All 4 misses belong to rules we already have, but the keywords missed the wording: EN-17 "no cover slab" (U7), HI-08 "बेटी नहीं मिल रही" (U6, missing child), TA-10 colloquial "வீட்டுக்குள்ள இடுப்பளவு தண்ணி" (U9), TA-19 "சாக்கடைக் குழாய் உடைந்து குடிநீரோடு கலக்கிறது" (U3). The rules added no Critical catches on this set (0.79 with and without), against +0.44 on generated data: fixed keyword lists are brittle against free wording.
+- Duplicates: precision stays 1.00 but recall falls from 0.53 cross-language on generated data to 0.22. Diagnosis on e5 centred vectors: the 22 true pairs have median similarity 0.35 (min 0.13, max 0.58); 110 same-ward non-duplicates median 0.10, p95 0.27, max 0.36. The threshold 0.41 was tuned on generated data, where duplicates are closer; here most true pairs sit below it. ta_mixed has no centering mean of its own (it never appears in training), so it falls back to the overall mean.
+- Translate-first wins department (0.95 vs 0.81; Tamil 0.77 vs 0.61, Hindi 0.95 vs 0.68) and duplicates (0.74 vs 0.37), but loses Critical recall (0.63 vs 0.79) and is ~80x slower (1.0 s vs 12 ms per petition, M3 Pro). On generated data it was level with e5 on department; free-written text is where translation helps.
+- Department (e5): Tamil (0.61) and Hindi (0.68) are the weak styles; long, rambling petitions and petitions whose problem shows only through consequences cause most errors.
+
+After the D27 fixes (urgency wording for U3/U6/U7/U9, duplicate threshold 0.30 chosen on this set): IN-SAMPLE, optimistic, not a test result. e5 + rules on the AI-drafted set: Critical recall 0.95 (18/19; HI-08 still missed: words sit between "बेटी" and "नहीं मिल रही", which a keyword list cannot bridge), urgency F1 0.76, duplicates P 0.95 / R 0.82 / F1 0.88; department unchanged 0.81 (`results/e5_rules_testdryrun_20261217-1950.json`). Generated validation unchanged: dept 0.78, urgency 0.84, Critical recall 1.00 (`results/e5_rules_val_20261217-1950.json`). The new phrases push no other petition of the 480 (400 generated + 80 AI-drafted) to Critical.
+
 ## Results (fill only from `eval` runs; record date, commit and seed)
 ### Ablation (deck slide 8)
 | Setup | Dept F1 | Critical recall | Dup F1 | Run |
@@ -43,7 +62,7 @@ Two-problem detection (D25): 8/15 generated two-problem petitions flagged, 0/385
 | MiniLM + LR | — | — | — | — |
 | e5 + LR | — | — | — | — |
 | e5 + LR + urgency rules | — | — | — | — |
-| Translate-first (IndicTrans2) | — | — | — | — |
+| Translate-first (Gemma 3 4B; IndicTrans2 is gated) | — | — | — | — |
 
 ### Per language (best setup)
 | Style | Dept F1 | Critical recall | n |

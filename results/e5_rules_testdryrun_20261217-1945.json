@@ -1,0 +1,254 @@
+{
+  "setup": "e5_rules",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T19:45:30",
+  "git_commit": "c3c3b60",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.8108935679534971,
+  "urgency_macro_f1": 0.7195951765719207,
+  "critical_recall": 0.7894736842105263,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.9238095238095239,
+      "urgency_macro_f1": 0.8407407407407407,
+      "critical_recall": 0.8333333333333334,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.6139764996907854,
+      "urgency_macro_f1": 0.6336032388663968,
+      "critical_recall": 0.5,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.6819727891156463,
+      "urgency_macro_f1": 0.4873737373737373,
+      "critical_recall": 0.75,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.9510204081632653,
+      "urgency_macro_f1": 0.8492063492063492,
+      "critical_recall": 1.0,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0,
+      2,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      7,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      13,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      13,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      6,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "HI-14",
+      "style": "hi",
+      "true": "health",
+      "predicted": "sanitation",
+      "confidence": 0.3137041504568179,
+      "text": "हमारे इलाके का PHC रविवार को कितने बजे से कितने बजे तक खुला रहता है?"
+    },
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "sanitation",
+      "confidence": 0.32438128282761686,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TA-05",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "police",
+      "confidence": 0.3421003277063942,
+      "text": "மழை பெய்யும்போது ரைஸ் மில் எதிர்ல இருக்கிற டிரான்ஸ்ஃபார்மர்ல டமார்னு ஒரு சத்தம் "
+    },
+    {
+      "id": "TM-12",
+      "style": "ta_mixed",
+      "true": "water_supply",
+      "predicted": "revenue",
+      "confidence": 0.35221415546246737,
+      "text": "New water connection-க்கு apply பண்ணி one month ஆகுது, application number WS-TES"
+    },
+    {
+      "id": "HI-20",
+      "style": "hi",
+      "true": "roads",
+      "predicted": "water_supply",
+      "confidence": 0.35679795954084703,
+      "text": "भैया लोग टंकी वाला खड्डा अभी तक वैसे का वैसा है!! परसों मेरा दोस्त स्कूटी से उड़"
+    },
+    {
+      "id": "HI-19",
+      "style": "hi",
+      "true": "health",
+      "predicted": "revenue",
+      "confidence": 0.36739301819849,
+      "text": "अपनी माँ की तरफ़ से लिख रहा हूँ, जिन्हें शुगर है। महीने भर से PHC में हर बार यही"
+    },
+    {
+      "id": "TA-02",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "sanitation",
+      "confidence": 0.4399557311847637,
+      "text": "மார்க்கெட் பக்கத்துல நடைபாதை மேல கரண்ட் கம்பி தலை இடிக்கிற உயரத்துக்குத் தொங்குத"
+    },
+    {
+      "id": "HI-07",
+      "style": "hi",
+      "true": "health",
+      "predicted": "water_supply",
+      "confidence": 0.4889797837812922,
+      "text": "हमारी लेबर कॉलोनी में कल रात टंकी का पानी पीने के बाद से उन्नीस लोग उल्टी कर रहे"
+    },
+    {
+      "id": "HI-12",
+      "style": "hi",
+      "true": "roads",
+      "predicted": "revenue",
+      "confidence": 0.4967385907559553,
+      "text": "आदरणीय अधिकारी जी, जब मैं बीस बरस पहले इस शहर में आया था तो हमारी गली में गिनती "
+    },
+    {
+      "id": "EN-05",
+      "style": "en",
+      "true": "health",
+      "predicted": "revenue",
+      "confidence": 0.5164209903543019,
+      "text": "Respected Madam, / I am a retired postmaster and I have been staying in this are"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 9.179952599515673,
+  "predict_ms_single_median": 12.614895531442016,
+  "predict_ms_single_p95": 17.13770593632944,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.8108935679534971
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.41,
+  "dup_test_config_file": "e5_val_20261217-1427.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 17,
+    "precision": 1.0,
+    "recall": 0.22727272727272727,
+    "f1": 0.37037037037037035,
+    "n_true_pairs": 22,
+    "n_returned": 5,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.2222222222222222,
+    "recall_same": 0.25
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

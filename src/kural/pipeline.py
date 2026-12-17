@@ -79,7 +79,11 @@ def dup_config_from_results() -> tuple[str, float]:
     """(dup_mode, dup_threshold) from the newest results/e5_val_*.json that has both, else the
     ASSUMPTION defaults above. The two belong together: a threshold is only meaningful for the
     mode it was tuned for."""
-    for path in sorted(RESULTS_DIR.glob("e5_val_*.json"), reverse=True):
+    # A results/dup_config_*.json (a threshold re-chosen on a development set, D27) wins over
+    # the threshold tuned on generated validation data.
+    paths = sorted(RESULTS_DIR.glob("dup_config_*.json"), reverse=True)
+    paths += sorted(RESULTS_DIR.glob("e5_val_*.json"), reverse=True)
+    for path in paths:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

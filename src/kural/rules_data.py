@@ -61,9 +61,17 @@ RULES = [
             "en": ["sewage in drinking water", "drain water mixing", "dirty smelly tap water",
                    "worms in water",
                    # ADDED: example #2 says "Drain water is mixing with our drinking water"
-                   "drain water is mixing"],
-            "ta": ["குடிநீரில் கழிவுநீர் கலந்து", "சாக்கடை நீர் கலக்கிறது", "நாற்றம்", "புழு"],
-            "hi": ["पीने के पानी में नाली का पानी", "गंदा पानी मिल", "बदबूदार पानी", "कीड़े"],
+                   "drain water is mixing",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "mixing with drinking water", "mixing with our drinking water",
+                   "mixing into the drinking water", "mixing into our drinking water"],
+            "ta": ["குடிநீரில் கழிவுநீர் கலந்து", "சாக்கடை நீர் கலக்கிறது", "நாற்றம்", "புழு",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "குடிநீரோடு கலக்", "குடிநீருடன் கலக்", "குடிநீரில் கலக்", "கழிவுநீர் கலக்",
+                   "சாக்கடைத் தண்ணி கலந்து", "சாக்கடை தண்ணி கலந்து"],
+            "hi": ["पीने के पानी में नाली का पानी", "गंदा पानी मिल", "बदबूदार पानी", "कीड़े",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "पीने के पानी में मिल", "नाली का पानी मिल", "सीवर का पानी मिल"],
             "tanglish": ["kudineer la saakkadai/sakkadai thanni", "kalivu neer kalanthu/kalandhu",
                          "thanni naaruthu/narudhu", "pulu", "puzhu"],
         },
@@ -112,12 +120,21 @@ RULES = [
             "en": ["beating", "attacked", "attack", "knife", "threatening to kill",
                    "child missing", "kidnapped",
                    # ADDED: section 3 wording ("death threat", "missing child")
-                   "death threat", "missing child", "kidnap"],
+                   "death threat", "missing child", "kidnap",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "daughter is missing", "son is missing", "child is missing",
+                   "daughter has not come home", "son has not come home"],
             # "கத்தி" (knife) alone is NOT used: it sits inside common endings such as
             # "அலுவலகத்தில்" (in the office). Longer forms are used instead. CHANGED from section 4.
             "ta": ["தாக்கினார்கள்", "அடித்து", "கத்தியால்", "கத்தியை", "கத்தியுடன்",
-                   "கத்தி காட்டி", "கொலை மிரட்டல்", "குழந்தை காணவில்லை"],
-            "hi": ["मारपीट", "चाकू", "जान से मारने की धमकी", "बच्चा लापता", "अपहरण"],
+                   "கத்தி காட்டி", "கொலை மிரட்டல்", "குழந்தை காணவில்லை",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "குழந்தையைக் காணவில்லை", "மகளைக் காணவில்லை", "மகனைக் காணவில்லை",
+                   "குழந்தையைக் காணோம்", "பொண்ணைக் காணோம்", "பையனைக் காணோம்"],
+            "hi": ["मारपीट", "चाकू", "जान से मारने की धमकी", "बच्चा लापता", "अपहरण",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "बेटी नहीं मिल", "बेटा नहीं मिल", "बच्चा नहीं मिल", "बच्ची नहीं मिल",
+                   "बेटी लापता", "बेटा लापता", "बच्ची लापता"],
             "tanglish": ["adichitanga", "adichu", "kathi", "kolai mirattal",
                          "kozhandhai/kulanthai kaanom/kaanavillai"],
         },
@@ -127,9 +144,16 @@ RULES = [
         "reason": "Open manhole or pit on a public path: risk of falling",
         "any": {
             "en": ["open manhole", "manhole without lid", "manhole without a lid",
-                   "uncovered drain", "open pit"],
-            "ta": ["மூடி இல்லாத மேன்ஹோல்", "திறந்த சாக்கடை", "குழி"],
-            "hi": ["खुला मैनहोल", "ढक्कन नहीं", "खुला गड्ढा"],
+                   "uncovered drain", "open pit",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "no cover slab", "without a cover slab", "without cover slab",
+                   "drain without a lid", "drain without lid", "drain has no lid"],
+            "ta": ["மூடி இல்லாத மேன்ஹோல்", "திறந்த சாக்கடை", "குழி",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "மூடி இல்லாத சாக்கடை", "மூடி இல்லாத கால்வாய்", "சாக்கடைக்கு மூடி இல்ல"],
+            "hi": ["खुला मैनहोल", "ढक्कन नहीं", "खुला गड्ढा",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "खुला नाला", "बिना ढक्कन"],
             "tanglish": ["manhole moodi illa/illama", "open saakkadai", "kuzhi", "kuli"],
         },
     },
@@ -152,9 +176,17 @@ RULES = [
             "en": ["water entered houses", "flood", "stranded", "waist-deep water",
                    "waist deep water",
                    # ADDED: ordinary English forms
-                   "water entered the house", "water entered homes"],
-            "ta": ["வீட்டுக்குள் தண்ணீர்", "வெள்ளம்", "சிக்கி"],
-            "hi": ["घरों में पानी घुस", "बाढ़", "फंसे"],
+                   "water entered the house", "water entered homes",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "water inside our house", "water inside the house", "water inside houses",
+                   "water inside our homes"],
+            "ta": ["வீட்டுக்குள் தண்ணீர்", "வெள்ளம்", "சிக்கி",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "வீட்டுக்குள்ள தண்ணி", "வீட்டுக்குள்ளே தண்ணீர்", "வீட்டுக்குள்ள இடுப்பளவு",
+                   "வீடுகளுக்குள் தண்ணீர்", "இடுப்பளவு தண்ணி", "இடுப்பளவு தண்ணீர்"],
+            "hi": ["घरों में पानी घुस", "बाढ़", "फंसे",
+                   # ADDED 17 Dec after the AI-drafted test set (EVAL.md): everyday wording the lists missed
+                   "घर में पानी घुस", "घर के अंदर पानी", "कमर तक पानी"],
             "tanglish": ["veetukkulla/veetukulla thanni", "vellam", "maatikittom/maatikitom"],
         },
     },

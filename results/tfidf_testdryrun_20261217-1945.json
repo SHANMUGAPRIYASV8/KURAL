@@ -1,0 +1,254 @@
+{
+  "setup": "tfidf",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T19:45:09",
+  "git_commit": "c3c3b60",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.6787365527665207,
+  "urgency_macro_f1": 0.6114737274220032,
+  "critical_recall": 0.47368421052631576,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.7452380952380953,
+      "urgency_macro_f1": 0.4656084656084656,
+      "critical_recall": 0.3333333333333333,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.496031746031746,
+      "urgency_macro_f1": 0.5844155844155844,
+      "critical_recall": 0.5,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.5668934240362812,
+      "urgency_macro_f1": 0.49930069930069926,
+      "critical_recall": 0.25,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.7210884353741495,
+      "urgency_macro_f1": 0.8001165501165501,
+      "critical_recall": 0.8,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      12,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      0,
+      2,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      12,
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      3,
+      0,
+      1,
+      10,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      4,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      2
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      6
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "EN-17",
+      "style": "en",
+      "true": "sanitation",
+      "predicted": "water_supply",
+      "confidence": 0.2114214596198541,
+      "text": "The big drain beside our anganwadi has had no cover slab since the cleaning work"
+    },
+    {
+      "id": "TA-10",
+      "style": "ta",
+      "true": "revenue",
+      "predicted": "water_supply",
+      "confidence": 0.25286826987268873,
+      "text": "ஆத்துத் தண்ணி ஊருக்குள்ள வந்துடுச்சு!! வீட்டுக்குள்ள இடுப்பளவு தண்ணி, நாங்க ஏழு "
+    },
+    {
+      "id": "TM-06",
+      "style": "ta_mixed",
+      "true": "roads",
+      "predicted": "health",
+      "confidence": 0.2641339409151639,
+      "text": "Storm-ல பெரிய வேப்பமரம் road-க்கு குறுக்க விழுந்து கிடக்குது, பக்கத்துல இன்னொரு "
+    },
+    {
+      "id": "HI-04",
+      "style": "hi",
+      "true": "electricity",
+      "predicted": "revenue",
+      "confidence": 0.282200411244856,
+      "text": "दो दिन हो गए, लाइट नहीं है। इतनी गर्मी में अस्सी साल के दादाजी रात भर अखबार से ह"
+    },
+    {
+      "id": "TA-14",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "health",
+      "confidence": 0.28839674409700977,
+      "text": "எங்கள் தெருவின் பெயர்ப் பலகை காணாமல் போய் ஆறு மாதம் ஆகிறது, பார்சல் கொண்டு வருபவ"
+    },
+    {
+      "id": "EN-06",
+      "style": "en",
+      "true": "police",
+      "predicted": "revenue",
+      "confidence": 0.28840672170979,
+      "text": "My daughter is in first year of college and for two weeks now the same three boy"
+    },
+    {
+      "id": "EN-05",
+      "style": "en",
+      "true": "health",
+      "predicted": "revenue",
+      "confidence": 0.29226163550696826,
+      "text": "Respected Madam, / I am a retired postmaster and I have been staying in this are"
+    },
+    {
+      "id": "TA-02",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "health",
+      "confidence": 0.3000374081551401,
+      "text": "மார்க்கெட் பக்கத்துல நடைபாதை மேல கரண்ட் கம்பி தலை இடிக்கிற உயரத்துக்குத் தொங்குத"
+    },
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "police",
+      "confidence": 0.3268105893075461,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TM-17",
+      "style": "ta_mixed",
+      "true": "health",
+      "predicted": "sanitation",
+      "confidence": 0.3377691477385338,
+      "text": "எங்கள் Lake View colony residents சார்பாக ஒரு request: மழைக்குப் பிறகு கொசு அதிக"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 0.18804583814926445,
+  "predict_ms_single_median": 0.5032290355302393,
+  "predict_ms_single_p95": 0.7014541013631969,
+  "predict_ms_single_n": 50,
+  "embedding_device": null,
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.6787365527665207
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.41,
+  "dup_test_config_file": "e5_val_20261217-1427.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 21,
+    "precision": 1.0,
+    "recall": 0.045454545454545456,
+    "f1": 0.08695652173913045,
+    "n_true_pairs": 22,
+    "n_returned": 1,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.05555555555555555,
+    "recall_same": 0.0
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

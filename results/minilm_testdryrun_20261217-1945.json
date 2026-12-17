@@ -1,0 +1,254 @@
+{
+  "setup": "minilm",
+  "split": "testdryrun",
+  "timestamp": "2026-12-17T19:45:15",
+  "git_commit": "c3c3b60",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "0e7bb7b57ceb44616553d763092f6ab4cc00ed48b80311e672015706d7bf77e7",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "test_file": "data/test_ai_drafted.jsonl",
+  "test_file_sha256": "294b32f86cce67b2e4850a6adcfbd0ac18499dfdf6a4a09f959433341fe7f0a6",
+  "n_train": 400,
+  "n_eval": 80,
+  "dept_macro_f1": 0.7044197031039137,
+  "urgency_macro_f1": 0.4409141583054626,
+  "critical_recall": 0.3684210526315789,
+  "per_style": {
+    "en": {
+      "n": 20,
+      "dept_macro_f1": 0.8095238095238094,
+      "urgency_macro_f1": 0.6761904761904761,
+      "critical_recall": 0.5,
+      "n_critical": 6
+    },
+    "ta": {
+      "n": 20,
+      "dept_macro_f1": 0.3523809523809524,
+      "urgency_macro_f1": 0.2944147355912062,
+      "critical_recall": 0.25,
+      "n_critical": 4
+    },
+    "hi": {
+      "n": 20,
+      "dept_macro_f1": 0.8476190476190475,
+      "urgency_macro_f1": 0.3315295815295815,
+      "critical_recall": 0.5,
+      "n_critical": 4
+    },
+    "ta_mixed": {
+      "n": 20,
+      "dept_macro_f1": 0.717687074829932,
+      "urgency_macro_f1": 0.37222222222222223,
+      "critical_recall": 0.2,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      7,
+      0,
+      1,
+      3,
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      6,
+      0,
+      1,
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      10,
+      1,
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      12,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      7,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      1,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      7
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "TA-03",
+      "style": "ta",
+      "true": "sanitation",
+      "predicted": "roads",
+      "confidence": 0.19815407361828133,
+      "text": "பஸ் டிப்போ பக்கத்துத் தெரு முனையில ஒரு குப்பைத் தொட்டி வெச்சீங்கன்னா, இப்ப இருக்"
+    },
+    {
+      "id": "TA-01",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.22310310245350173,
+      "text": "கவர்மெண்ட் ஸ்கூலுக்குப் பின்னாடி இருக்கிற எங்க தெருவுல அஞ்சு நாளா குழாய்ல காத்து"
+    },
+    {
+      "id": "TA-09",
+      "style": "ta",
+      "true": "police",
+      "predicted": "health",
+      "confidence": 0.2611987815299047,
+      "text": "அன்னை மகளிர் சுயஉதவிக் குழுவின் பன்னிரண்டு உறுப்பினர்கள் சார்பாகத் தெரிவிப்பது: "
+    },
+    {
+      "id": "TA-04",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.2711075666681036,
+      "text": "பொருள்: பழுதடைந்த மோட்டாரைச் சீரமைத்துக் குடிநீர் வழங்கக் கோருதல். / மதிப்பிற்கு"
+    },
+    {
+      "id": "TA-19",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "health",
+      "confidence": 0.27568496331418857,
+      "text": "ஐயா, நான் முப்பது வருஷம் அரசு அலுவலகத்தில் எழுத்தராக இருந்தவன், மனு எப்படிப் போக"
+    },
+    {
+      "id": "TA-12",
+      "style": "ta",
+      "true": "water_supply",
+      "predicted": "sanitation",
+      "confidence": 0.28561888132467733,
+      "text": "வணக்கம். நாங்கள் சமீபத்தில் இந்திரா நகர் விரிவாக்கத்தில் புதிதாக வீடு கட்டிக் கு"
+    },
+    {
+      "id": "TA-02",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "health",
+      "confidence": 0.29596346551328045,
+      "text": "மார்க்கெட் பக்கத்துல நடைபாதை மேல கரண்ட் கம்பி தலை இடிக்கிற உயரத்துக்குத் தொங்குத"
+    },
+    {
+      "id": "TM-20",
+      "style": "ta_mixed",
+      "true": "electricity",
+      "predicted": "health",
+      "confidence": 0.3241526905376973,
+      "text": "அண்ணா எங்க area-ல evening ஆனா power போயிடுது, 3 hours கழிச்சுதான் வருது.. TNPSC "
+    },
+    {
+      "id": "TA-06",
+      "style": "ta",
+      "true": "roads",
+      "predicted": "sanitation",
+      "confidence": 0.32764850540842433,
+      "text": "தினமும் இருபத்தெட்டு பிள்ளைங்களை ஏத்திக்கிட்டு ஓடைப் பாலத்தைத் தாண்டித்தான் போறே"
+    },
+    {
+      "id": "TM-18",
+      "style": "ta_mixed",
+      "true": "water_supply",
+      "predicted": "electricity",
+      "confidence": 0.32796966327789884,
+      "text": "மூணு நாளா எங்க line-ல water வரல, பக்கத்து area-ல இருந்து cycle-ல குடம் கட்டிக் க"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 2.123755724460352,
+  "predict_ms_single_median": 7.544979045633227,
+  "predict_ms_single_p95": 8.72737656463869,
+  "predict_ms_single_n": 50,
+  "embedding_device": "mps:0",
+  "handwritten_only": {
+    "n": 0,
+    "dept_macro_f1": null,
+    "urgency_macro_f1": null,
+    "critical_recall": null,
+    "per_style": {}
+  },
+  "by_source": {
+    "ai_drafted": {
+      "n": 80,
+      "dept_macro_f1": 0.7044197031039137
+    }
+  },
+  "dup_test_pool": "80 test petitions only (searched against each other)",
+  "dup_test_mode": "same_ward_centered_dept",
+  "dup_test_threshold": 0.41,
+  "dup_test_config_file": "e5_val_20261217-1427.json",
+  "dup_test_n_groups": 7,
+  "dup_test_all": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 19,
+    "precision": 1.0,
+    "recall": 0.13636363636363635,
+    "f1": 0.24000000000000002,
+    "n_true_pairs": 22,
+    "n_returned": 3,
+    "n_cross": 18,
+    "n_same": 4,
+    "recall_cross": 0.1111111111111111,
+    "recall_same": 0.25
+  },
+  "dup_test_handwritten": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n_true_pairs": 0,
+    "n_returned": 0,
+    "n_cross": 0,
+    "n_same": 0,
+    "recall_cross": null,
+    "recall_same": null
+  }
+}

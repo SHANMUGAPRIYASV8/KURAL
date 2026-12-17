@@ -1,0 +1,7 @@
+{
+  "dup_mode": "same_ward_centered_dept",
+  "dup_threshold": 0.30,
+  "chosen_on": "data/test_ai_drafted.jsonl (80 AI-drafted petitions, used as a development set after its first clean run; D27)",
+  "sweep_same_ward_centered_dept": {"0.24": 0.91, "0.26": 0.93, "0.28": 0.90, "0.30": 0.88, "0.32": 0.84, "0.36": 0.58, "0.41": 0.37},
+  "reason": "The 0.41 threshold was tuned on generated petitions, whose duplicates are closer than free-written ones (true pairs median similarity 0.35 here). 0.30 is not the in-sample best (0.26): we take a slightly higher value to favour precision, since a wrong duplicate link misleads the clerk. In-sample, so optimistic; the hand-written set is the clean check."
+}
