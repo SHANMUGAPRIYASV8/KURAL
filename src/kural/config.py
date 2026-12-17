@@ -16,4 +16,6 @@ MINILM_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 DEPARTMENTS = ["water_supply", "roads", "electricity", "sanitation", "health", "police", "revenue"]
 URGENCY = ["Critical", "High", "Normal"]
-LANGUAGES = ["en", "ta", "hi", "tanglish", "te"]
+# "ta_mixed" = Tamil script with English words mixed in. It is a TEST-SET style label (D22),
+# so we can report the mixed-language slice separately; detect_language still says "ta" for it.
+LANGUAGES = ["en", "ta", "hi", "ta_mixed", "tanglish", "te"]

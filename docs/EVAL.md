@@ -5,7 +5,7 @@
 
 ## Data splits
 - **Train/validation:** generator output only (seeded; note the seed here). Validation is used for thresholds (confidence, duplicate similarity).
-- **Test:** the 80 hand-written petitions (20 per style: en, ta, hi, tanglish) plus an optional Telugu slice (D10), stored in `data/test_handwritten.jsonl`. Freeze it before training. Never use it for tuning. Run it once per reported setup.
+- **Test:** the 80 hand-written petitions (20 per style: en, ta, hi, ta_mixed; D22 replaced tanglish with ta_mixed) plus an optional Telugu slice (D10), stored in `data/test_handwritten.jsonl`. Freeze it before training. Never use it for tuning. Run it once per reported setup.
 - Planted duplicates: 40 pairs (15 cross-language) in the generator set, plus any pairs the test writers add on purpose (record how many).
 
 ## Metrics
@@ -48,7 +48,8 @@ Summary model (D21, M3 Pro, 40 dev petitions): gemma-3-4b-it-4bit median 0.63 s,
 | en | — | — | 20 |
 | ta | — | — | 20 |
 | hi | — | — | 20 |
-| tanglish | — | — | 20 |
+| ta_mixed (Tamil + English words) | — | — | 20 |
+| tanglish (not human-tested, D22) | dev only | — | 0 |
 | te (optional, D10) | — | — | 0 until written |
 
 ### Clerk timing test

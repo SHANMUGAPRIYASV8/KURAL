@@ -39,10 +39,10 @@ These are commitments the judges have seen. Each one must exist at the end, or b
   - High: an essential service is out or the problem is getting worse (for example no water for days, a road cave-in).
   - Normal: everything else.
   - Full rule list with examples: `docs/URGENCY.md` (task T2).
-- **Language styles:** en, ta (Tamil script), hi, tanglish (Tamil in Latin letters). te (Telugu) only if D10's condition is met.
+- **Language styles:** en, ta (Tamil script), hi, tanglish (Tamil in Latin letters), and for the test set ta_mixed (Tamil script with English words mixed in, D22). te (Telugu) only if D10's condition is met.
 
 ## Data schema (one JSON object per line, generated and hand-written alike)
-`{"id": "gen-0001", "text": "...", "language": "en|ta|hi|tanglish|te", "department": "<one of 7>", "urgency": "Critical|High|Normal", "ward": "W01".."W20", "dup_of": null or "<id>", "source": "generated|handwritten"}`
+`{"id": "gen-0001", "text": "...", "language": "en|ta|hi|ta_mixed|tanglish|te", "department": "<one of 7>", "urgency": "Critical|High|Normal", "ward": "W01".."W20", "dup_of": null or "<id>", "source": "generated|handwritten"}`
 Files: `data/generated/petitions.jsonl` (generator, seeded), `data/test_handwritten.jsonl` (humans, via `data/test_template.csv`).
 
 ## MVP order (build in this order; each step must run before the next starts)
@@ -59,5 +59,5 @@ Chosen (D19): photo/scan input via offline OCR, Tamil + English, printed text on
 ## OPEN questions (the user or planner must settle these before building)
 - SETTLED-1 (D11): checkpoint 17 Dec 18:00 IST, final 18 Dec 12:00 IST.
 - SETTLED-2 (D13): summaries via `mlx-lm` in the venv with a small model; template fallback.
-- SETTLED-3 (D10): 3 teammates write the 80 core test petitions (EN, TA, HI, Tanglish, 20 each), plus Telugu if they can.
+- SETTLED-3 (D10, D22): teammates write the 80 core test petitions (EN, TA, HI, TA-mixed, 20 each), plus Telugu if they can.
 - SETTLED-4 (D12): demo on a MacBook Air M5, 16 GB RAM.

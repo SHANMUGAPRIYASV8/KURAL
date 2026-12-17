@@ -1,5 +1,5 @@
 # TEST_PROMPTS: prompts for writing the 80 test petitions
-> **What:** the guide and four copy-paste prompts (English, Tamil, Hindi, Tanglish) teammates use to write the 80-petition test set, with the rules for checking and recording how each petition was made.
+> **What:** the guide and four copy-paste prompts (English, Tamil, Hindi, Tamil mixed with English) teammates use to write the 80-petition test set, with the rules for checking and recording how each petition was made.
 > **Read when:** writing or checking test petitions, or writing any claim about how the test set was made.
 > **Cap:** 320 lines.
 
@@ -11,7 +11,7 @@
 **If you do use AI:** use ChatGPT or Gemini (not Claude, which wrote our training data), a new chat per prompt, paste the whole prompt, then read and fix every row. Write at least 5 of the 20 yourself anyway.
 
 **Rules either way:**
-1. Read every row like a clerk would. If it doesn't sound like a real person, rewrite it. Tamil and Tanglish rows are checked by a Tamil speaker, Hindi rows by someone who reads Hindi.
+1. Read every row like a clerk would. If it doesn't sound like a real person, rewrite it. Tamil and Tamil-mixed rows are checked by a Tamil speaker, Hindi rows by someone who reads Hindi.
 2. Check the labels with the definitions in the prompt. Your label wins over the AI's.
 3. Fill `how_written` honestly for every row: `human` (you wrote it), `ai_edited` (AI draft you changed), `ai` (AI draft unchanged). We report accuracy on the human rows separately, so honesty costs nothing.
 4. **File format:** one shared Google Sheet with exactly these columns in this order: `id, text, language, department, urgency, ward, dup_of, writer_initials, how_written, notes`. One petition per row, the whole petition in the `text` cell. When done: File → Download → **Comma-separated values (.csv)**. (Google Sheets saves Tamil and Hindi correctly. If you use Excel, choose "CSV UTF-8", or Tamil turns into ????.) Send that one file; it goes in the repo as `data/test_template.csv`.
@@ -200,9 +200,9 @@ id | text | language | department | urgency | ward | dup_of | writer_initials | 
 Finally, re-read your 20 petitions: if any two have the same structure or opening, or any reads like a template, rewrite it and show the corrected table only once, at the end.
 ```
 
-## Prompt 4: Tanglish (Tamil in English letters)
+## Prompt 4: Tamil mixed with English words (Tamil script)
 ```text
-You are helping build a TEST SET for a petition-triage tool used by a municipal grievance office in Tamil Nadu, India. Citizens send complaints; the tool must route each to a department and judge urgency. I need 20 realistic citizen petitions in Tanglish: Tamil language typed in English (Latin) letters, the way people type on WhatsApp. They must read like real people wrote them on a bad day, NOT like a template with the words swapped.
+You are helping build a TEST SET for a petition-triage tool used by a municipal grievance office in Tamil Nadu, India. Citizens send complaints; the tool must route each to a department and judge urgency. I need 20 realistic citizen petitions in Tamil written in Tamil script, mixed with English words the way people really write and type in Tamil Nadu. They must read like real people wrote them on a bad day, NOT like a template with the words swapped.
 
 LABELS (use exactly these words)
 Departments (7): water_supply, roads, electricity, sanitation, health, police, revenue.
@@ -213,26 +213,26 @@ Urgency (3):
 - Normal = everything else (requests, paperwork, small repairs, one-off nuisances, things already fixed).
 
 WRITE EXACTLY THESE 20 SLOTS (department / urgency / twist). The twist is mandatory.
-TG-01 water_supply / High / shared scenario S1 (ward W07)
-TG-02 electricity / Critical / shared scenario S2 (ward W12)
-TG-03 sanitation / Normal / shared scenario S3 (ward W03)
-TG-04 water_supply / Critical / drinking water mixed with drain water, children with loose motion; show it through what happened
-TG-05 electricity / High / daily power cut for hours during students' exam time
-TG-06 roads / Critical / a big tree fell across the road after a storm and another one is leaning
-TG-07 sanitation / High / garbage burnt in the open every day, smoke into houses
-TG-08 police / Critical / a fight with weapons in the street last night and threats still going on
-TG-09 health / High / no night doctor at the PHC, a pregnant woman had to go to a private hospital
-TG-10 revenue / High / community certificate needed before a college admission last date
-TG-11 revenue / Normal / patta name change, very polite and very long
-TG-12 water_supply / Normal / asking the status of a new connection application
-TG-13 roads / Normal / speed-breaker request on a busy street (no school, no children mentioned)
-TG-14 police / Normal / youngsters racing bikes at night, asking for a patrol
-TG-15 sanitation / Normal / public toilet cleaning request
-TG-16 electricity / Normal / "current bill paathu shock aayiten" style figurative complaint about a high bill (a trap)
-TG-17 health / Normal / mosquito spray request
-TG-18 water_supply / High / TWO problems: no water for three days AND a street light out; water is the main ask
-TG-19 electricity / Critical / a current wire lying on the road after a storm, one terse line
-TG-20 electricity / High / DUPLICATE of TG-05 (same ward, same power cuts), a different resident, dup_of = TG-05
+TM-01 water_supply / High / shared scenario S1 (ward W07)
+TM-02 electricity / Critical / shared scenario S2 (ward W12)
+TM-03 sanitation / Normal / shared scenario S3 (ward W03)
+TM-04 water_supply / Critical / drinking water mixed with drain water, children with loose motion; show it through what happened
+TM-05 electricity / High / daily power cut for hours during students' exam time
+TM-06 roads / Critical / a big tree fell across the road after a storm and another one is leaning
+TM-07 sanitation / High / garbage burnt in the open every day, smoke into houses
+TM-08 police / Critical / a fight with weapons in the street last night and threats still going on
+TM-09 health / High / no night doctor at the PHC, a pregnant woman had to go to a private hospital
+TM-10 revenue / High / community certificate needed before a college admission last date
+TM-11 revenue / Normal / patta name change, very polite and very long
+TM-12 water_supply / Normal / asking the status of a new connection application
+TM-13 roads / Normal / speed-breaker request on a busy street (no school, no children mentioned)
+TM-14 police / Normal / youngsters racing bikes at night, asking for a patrol
+TM-15 sanitation / Normal / public toilet cleaning request
+TM-16 electricity / Normal / a figurative complaint about a high bill, like "current bill பார்த்து shock ஆயிட்டேன்" (a trap: not a real shock)
+TM-17 health / Normal / mosquito spray request
+TM-18 water_supply / High / TWO problems: no water for three days AND a street light out; water is the main ask
+TM-19 electricity / Critical / a current wire lying on the road after a storm, one terse line
+TM-20 electricity / High / DUPLICATE of TM-05 (same ward, same power cuts), a different resident, dup_of = TM-05
 
 SHARED SCENARIOS (other writers are describing the same incidents in other languages; write it as a DIFFERENT resident telling it their own way, with different details emphasised. Do not translate this text.)
 - S1 (ward W07): in the street behind the government school, no tap water for about five days because the pump motor broke; families are buying water cans.
@@ -249,13 +249,13 @@ VARIETY RULES (this is the whole point; follow all of them)
 7. Include messiness where natural: spelling mistakes, missing punctuation, mixing in English words, repetition. Not every petition — only where that writer would do it.
 8. Use only made-up first names or no names at all. NO phone numbers, NO Aadhaar numbers, NO real house addresses, NO real people.
 9. Make the duplicate slots truly the same incident (same ward, same place, same problem) but told by a different person with different words and details.
-10. LANGUAGE: Tanglish only: Tamil words typed in English letters, NO Tamil script at all. Spelling must be inconsistent like real typing (thanni / thanneer, varala / varalai / varla, current / karent, kozhandhai / kulanthai), with lots of English words mixed in (motor, pipe, EB, complaint, sir please). Some fully lowercase with no punctuation, some with random capitals, some with "..." everywhere. Do not write proper English sentences with one Tamil word; the grammar should be Tamil.
+10. LANGUAGE: Tamil in Tamil script, with English words mixed in naturally, as people really write: some English words in English letters (EB office, complaint, motor, PHC, sir, please, ward councillor, current bill) and some written in Tamil script (கரண்ட், பைப், லாரி, கம்ப்ளைண்ட்). Every petition must contain at least 3 English words; some should be heavily mixed ("EB office-ல மூணு தடவை complaint கொடுத்தும் current இன்னும் வரல"). Mostly spoken-style Tamil (வரல, இருக்கு, பண்ணுங்க), a few more formal. Never write a whole petition in English, and never type Tamil words in English letters.
 
 OUTPUT
 First, a short plan: one line per slot giving the writer (age, job, mood) and the form you chose; check that no two lines are alike.
 Then ONE table with exactly these columns, one row per slot:
 id | text | language | department | urgency | ward | dup_of | writer_initials | how_written | notes
-- id: TG-01 to TG-20. language: tanglish. ward: W01 to W20 (use the slot's ward when given; otherwise pick any, but duplicates share their original's ward).
+- id: TM-01 to TM-20. language: ta_mixed. ward: W01 to W20 (use the slot's ward when given; otherwise pick any, but duplicates share their original's ward).
 - dup_of: the id of the original for duplicate slots (given in the slot), else empty. writer_initials: leave empty. how_written: ai. notes: the twist used, and for two-problem petitions the second department.
 - Put the full petition in the text cell on one line (no line breaks inside a cell; use " / " where a letter would break lines).
 Finally, re-read your 20 petitions: if any two have the same structure or opening, or any reads like a template, rewrite it and show the corrected table only once, at the end.
@@ -263,5 +263,5 @@ Finally, re-read your 20 petitions: if any two have the same structure or openin
 
 ## For the planner (not for writers)
 - Coverage per language: 20 rows, all 7 departments, about 5 Critical / 7–8 High / 7–8 Normal. Traps: figurative "shock", past or fixed danger, "school/children" with no danger, a debatable department (HI-07).
-- Cross-language duplicates: S1, S2, S3 are each written in all 4 languages. After import, set `dup_of` for the ta/hi/tanglish S-rows to the EN row (EN-01, EN-02, EN-03): 9 cross-language pairs, plus 4 same-language pairs (EN-20, TA-20, HI-20, TG-20).
+- Cross-language duplicates: S1, S2, S3 are each written in all 4 languages. After import, set `dup_of` for the ta/hi/ta_mixed S-rows to the EN row (EN-01, EN-02, EN-03): 9 cross-language pairs, plus 4 same-language pairs (EN-20, TA-20, HI-20, TM-20).
 - Report accuracy for all rows AND for `how_written = human` rows only.
