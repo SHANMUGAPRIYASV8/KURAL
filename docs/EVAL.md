@@ -18,6 +18,13 @@
 | Needs-human rate | Share sent to a human, plus accuracy on the rest | Shows the abstention trade-off honestly |
 | Latency | Median and 95th-percentile ms per petition on the demo laptop | The "< 1 s" target |
 
+## Development runs (validation on GENERATED data; never quote these in the deck)
+Template data is easier than real petitions, and val n is small (84 petitions, 15 Critical), so these only compare setups during building.
+Macro-F1 averages over labels present in that slice (sklearn default, zero_division=0).
+| Date | Setup | Commit | Seed | Dept F1 (en / ta / hi / tanglish / all) | Urg F1 | Crit recall | File |
+|---|---|---|---|---|---|---|---|
+| 17 Dec | tfidf (C tuned by CV) | 10aaf1c | 42 | 0.57 / 0.70 / 0.67 / 0.86 / 0.71 | 0.81 | 0.67 | `results/tfidf_val_*.json` |
+
 ## Results (fill only from `eval` runs; record date, commit and seed)
 ### Ablation (deck slide 8)
 | Setup | Dept F1 | Critical recall | Dup F1 | Run |

@@ -1,0 +1,202 @@
+{
+  "setup": "tfidf",
+  "split": "val",
+  "timestamp": "2026-12-17T13:57:25",
+  "git_commit": "10aaf1c",
+  "generator_file": "data/generated/petitions.jsonl",
+  "generator_sha256": "9b5956f8d4faafb12038f75be7e2f639740e63f50de97244b424a47dacad70d0",
+  "seed": 42,
+  "sklearn_version": "1.9.1",
+  "n_train": 316,
+  "n_eval": 84,
+  "dept_macro_f1": 0.7114588310240484,
+  "urgency_macro_f1": 0.8051783631993527,
+  "critical_recall": 0.6666666666666666,
+  "per_style": {
+    "en": {
+      "n": 19,
+      "dept_macro_f1": 0.5714285714285714,
+      "urgency_macro_f1": 0.8329448329448329,
+      "critical_recall": 0.5,
+      "n_critical": 2
+    },
+    "ta": {
+      "n": 26,
+      "dept_macro_f1": 0.7031746031746031,
+      "urgency_macro_f1": 0.6368253968253968,
+      "critical_recall": 0.5,
+      "n_critical": 2
+    },
+    "hi": {
+      "n": 22,
+      "dept_macro_f1": 0.674829931972789,
+      "urgency_macro_f1": 0.888888888888889,
+      "critical_recall": 0.8333333333333334,
+      "n_critical": 6
+    },
+    "tanglish": {
+      "n": 17,
+      "dept_macro_f1": 0.85578231292517,
+      "urgency_macro_f1": 0.8083333333333332,
+      "critical_recall": 0.6,
+      "n_critical": 5
+    }
+  },
+  "confusion_labels": [
+    "water_supply",
+    "roads",
+    "electricity",
+    "sanitation",
+    "health",
+    "police",
+    "revenue"
+  ],
+  "confusion_matrix": [
+    [
+      11,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      7,
+      2,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      8,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      7,
+      2,
+      1
+    ],
+    [
+      0,
+      0,
+      3,
+      0,
+      1,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      9
+    ]
+  ],
+  "lowest_confidence_wrong": [
+    {
+      "id": "gen-0189",
+      "style": "ta",
+      "true": "electricity",
+      "predicted": "water_supply",
+      "confidence": 0.21921996870386629,
+      "text": "ரயில் நிலைய சாலை பகுதியில் டிரான்ஸ்பார்மர் வெடித்து தீப்பொறி பறக்கிறது."
+    },
+    {
+      "id": "gen-0281",
+      "style": "ta",
+      "true": "police",
+      "predicted": "electricity",
+      "confidence": 0.22487774598380955,
+      "text": "வணக்கம் ஐயா, ரேஷன் கடை அருகே தொடர்ந்து திருட்டு நடக்கிறது, இரவு ரோந்து தேவை. அரு"
+    },
+    {
+      "id": "gen-0027",
+      "style": "en",
+      "true": "sanitation",
+      "predicted": "revenue",
+      "confidence": 0.253143488251809,
+      "text": "Garbage has not been collected on Bazaar Street for 3 days and the heap is rotti"
+    },
+    {
+      "id": "gen-0225",
+      "style": "hi",
+      "true": "electricity",
+      "predicted": "sanitation",
+      "confidence": 0.2548238023748841,
+      "text": "आदरणीय महोदय, नहर किनारा रोड में ट्रांसफार्मर फटा और चिंगारी निकल रही है। कृपया "
+    },
+    {
+      "id": "gen-0088",
+      "style": "ta",
+      "true": "health",
+      "predicted": "water_supply",
+      "confidence": 0.28640472956086493,
+      "text": "வணக்கம் ஐயா, கொசு மருந்து தெளிக்க வேண்டுகிறேன், கோயில் அருகே."
+    },
+    {
+      "id": "gen-0328",
+      "style": "hi",
+      "true": "revenue",
+      "predicted": "police",
+      "confidence": 0.3055859524240442,
+      "text": "बस स्टैंड के पास पुरानी इमारत की दीवार गिरने वाली है, परिवार अंदर रह रहे हैं। इस"
+    },
+    {
+      "id": "gen-0354",
+      "style": "ta",
+      "true": "health",
+      "predicted": "sanitation",
+      "confidence": 0.338931088550857,
+      "text": "ஐயா, 3வது குறுக்குத் தெரு பகுதி சுகாதார நிலையம் மூடி இருக்கிறது, சிகிச்சைக்கு யா"
+    },
+    {
+      "id": "gen-0067",
+      "style": "ta",
+      "true": "health",
+      "predicted": "police",
+      "confidence": 0.33946428198639655,
+      "text": "Sir வணக்கம், கோயில் அருகே நாய்கள் அதிகமாக சுற்றித் திரிகின்றன, பிடித்துச் செல்ல "
+    },
+    {
+      "id": "gen-0179",
+      "style": "hi",
+      "true": "health",
+      "predicted": "police",
+      "confidence": 0.361845033587848,
+      "text": "Respected Sir, सामुदायिक भवन के पास बहुत सारे कुत्ते घूमते रहते हैं, कृपया उन्हे"
+    },
+    {
+      "id": "gen-0351",
+      "style": "en",
+      "true": "electricity",
+      "predicted": "police",
+      "confidence": 0.3667462997489137,
+      "text": "No current in our area near the community hall; the power cut is happening again"
+    }
+  ],
+  "predict_ms_per_petition_batch_mean": 0.10547867887431667
+}
