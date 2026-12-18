@@ -29,7 +29,7 @@
 | Dataset | Origin | Licence |
 |---|---|---|
 | Synthetic petitions (`data/generated/`) | Our seeded generator | Ours (MIT, repo licence) |
-| Test set (`data/test_handwritten.jsonl`) | Written by Team STARK; each row records `how_written` (human / ai_edited / ai, D17, D26) | Ours |
+| Test set (`data/test_handwritten.jsonl`; the file name is historical) | Written by Team STARK; some rows with AI help, not recorded per row, so every row is `team_unknown` and the set is not called hand-written (D30) | Ours |
 
 ## AI assistants used
 | Tool | Used for |
